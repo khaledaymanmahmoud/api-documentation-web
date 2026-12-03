@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERD Pro API - Scalar preview</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; padding: 0; }
+        .preview-bar {
+            background: #ffffff;
+            padding: 10px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            color: #0f172a;
+        }
+        .preview-bar a { color: #0284c7; text-decoration: none; font-weight: 600; }
+        .preview-bar a:hover { text-decoration: underline; }
+        .preview-badge {
+            background: #f0f9ff;
+            color: #0284c7;
+            padding: 4px 12px;
+            border-radius: 6px;
+            border: 1px solid #e0f2fe;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="preview-bar">
+        <span><strong>ERD Pro API</strong> &middot; Scalar preview <span class="preview-badge">generated from the API code</span></span>
+        <a href="index.html?spec=specs/ERDPro.json&n1=ERDPro&n2=API">Compare with the current Redoc page</a>
+    </div>
+
+    <script
+        id="api-reference"
+        data-url="scalar-preview/openapi.json"
+        data-configuration='{"hideTestRequestButton": true, "theme": "default"}'></script>
+    <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
+
+</body>
+</html>
