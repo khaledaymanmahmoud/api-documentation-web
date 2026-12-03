@@ -25,7 +25,10 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.AuthenticationDTOs.LoginDTO"
               },
-              "example": {"email":"admin@hrsystem.com","password":"SecurePassword123!"}
+              "example": {
+                "email": "admin@hrsystem.com",
+                "password": "SecurePassword123!"
+              }
             }
           }
         },
@@ -37,7 +40,39 @@
                 "schema": {
                   "$ref": "#/components/schemas/DTO.AuthenticationDTOs.AuthenticationDTO"
                 },
-                "example": {"message":"Login Successful","id":"emp-7721-v4","name":"Ahmed Ali","email":"ahmed.ali@hrsystem.com","token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...","roles":["Employee","Manager"],"shift":[{"id":1,"startTime":"08:00","endTime":"16:00","employeeId":""}],"branch":{"id":1,"name":"Cairo Branch","latitude":30.0444,"longitude":31.2357,"radius":150},"salary":12500,"nationalId":null,"hiringDate":"2023/10/01","dateOfBarth":"1992/04/12","gender":"Male","phoneNumber":null,"address":null}
+                "example": {
+                  "message": "Login Successful",
+                  "id": "emp-7721-v4",
+                  "name": "Ahmed Ali",
+                  "email": "ahmed.ali@hrsystem.com",
+                  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                  "roles": [
+                    "Employee",
+                    "Manager"
+                  ],
+                  "shift": [
+                    {
+                      "id": 1,
+                      "startTime": "08:00",
+                      "endTime": "16:00",
+                      "employeeId": ""
+                    }
+                  ],
+                  "branch": {
+                    "id": 1,
+                    "name": "Cairo Branch",
+                    "latitude": 30.0444,
+                    "longitude": 31.2357,
+                    "radius": 150
+                  },
+                  "salary": 12500,
+                  "nationalId": null,
+                  "hiringDate": "2023/10/01",
+                  "dateOfBarth": "1992/04/12",
+                  "gender": "Male",
+                  "phoneNumber": null,
+                  "address": null
+                }
               }
             }
           },
@@ -56,12 +91,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /Account/Login\ninterface LoginDTO {\n  email: string;\n  password: string;\n}\n\ninterface AuthenticationDTO {\n  /** Status message regarding the authentication attempt. */\n  message?: string | null;\n  /** Unique Employee Identifier (GUID). */\n  id?: string | null;\n  /** Full legal name of the employee. */\n  name?: string | null;\n  /** Registered work email address. */\n  email?: string | null;\n  /** Bearer Token (JWT) for authorizing subsequent API requests. */\n  token?: string | null;\n  /** Assigned system roles (e.g., Admin, Employee). */\n  roles?: string[] | null;\n  /** List of work shifts assigned to this employee. */\n  shift?: ShiftDTO[] | null;\n  branch?: BranchDTO;\n  /** Monthly base salary. */\n  salary?: number | null;\n  /** National ID number. */\n  nationalId?: string | null;\n  /** Format: yyyy/MM/dd */\n  hiringDate?: string | null;\n  /** Format: yyyy/MM/dd */\n  dateOfBarth?: string | null;\n  gender?: string | null;\n  phoneNumber?: string | null;\n  address?: string | null;\n}\n\ninterface ShiftDTO {\n  /** The unique database identifier for the master shift record. */\n  id?: number;\n  /** Shift commencement time. Standardized in 24-hour format (H:mm) without date components. */\n  startTime?: string | null;\n  /** Shift conclusion time. Standardized in 24-hour format (H:mm). If less than StartTime, the shift is logically treated as an overnight operation. */\n  endTime?: string | null;\n  /** The unique Identity GUID of the employee assigned to this shift. Maps to the AspNetUsers table. */\n  employeeId?: string | null;\n}\n\ninterface BranchDTO {\n  /** Unique identifier for the branch. */\n  id?: number;\n  /** Descriptive name of the location. */\n  name?: string | null;\n  /** GPS Latitude for Geo-fencing check-in. */\n  latitude?: number | null;\n  /** GPS Longitude for Geo-fencing check-in. */\n  longitude?: number | null;\n  /** Allowed radius in meters from the coordinates for valid attendance. */\n  radius?: number | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function accountLogin(body: LoginDTO): Promise<AuthenticationDTO> {\n  const res = await fetch(`${BASE_URL}/Account/Login`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as AuthenticationDTO;\n}\n\n// Usage\nconst result = await accountLogin({\n  \"email\": \"admin@hrsystem.com\",\n  \"password\": \"SecurePassword123!\"\n});\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Account/ForgetPassword": {
@@ -78,7 +123,9 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.AuthenticationDTOs.ForgetPasswordDTO"
               },
-              "example": {"email":"k.ayman@hrsystem.com"}
+              "example": {
+                "email": "k.ayman@hrsystem.com"
+              }
             }
           }
         },
@@ -109,12 +156,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /Account/ForgetPassword\ninterface ForgetPasswordDTO {\n  /** The registered email address of the employee. */\n  email: string;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function accountForgetPassword(body: ForgetPasswordDTO): Promise<string> {\n  const res = await fetch(`${BASE_URL}/Account/ForgetPassword`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as string;\n}\n\n// Usage\nconst result = await accountForgetPassword({\n  \"email\": \"k.ayman@hrsystem.com\"\n});\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Account/ResetPassword": {
@@ -131,7 +188,11 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.AuthenticationDTOs.ResetPasswordDTO"
               },
-              "example": {"token":"QjYyMzU2Q... (Reset Token)","email":"ahmed.ali@hrsystem.com","password":"StrongPassword@2025"}
+              "example": {
+                "token": "QjYyMzU2Q... (Reset Token)",
+                "email": "ahmed.ali@hrsystem.com",
+                "password": "StrongPassword@2025"
+              }
             }
           }
         },
@@ -143,7 +204,38 @@
                 "schema": {
                   "$ref": "#/components/schemas/DTO.AuthenticationDTOs.AuthenticationDTO"
                 },
-                "example": {"message":"Password Reset Successful","id":"emp-v9-105","name":"Ahmed Ali","email":null,"token":"eyJhbGciOiJIUzI1Ni...","roles":["Employee"],"shift":[{"id":0,"startTime":"08:00","endTime":"16:00","employeeId":""}],"branch":{"id":0,"name":"Main HQ","latitude":null,"longitude":null,"radius":200},"salary":null,"nationalId":null,"hiringDate":null,"dateOfBarth":null,"gender":null,"phoneNumber":null,"address":null}
+                "example": {
+                  "message": "Password Reset Successful",
+                  "id": "emp-v9-105",
+                  "name": "Ahmed Ali",
+                  "email": null,
+                  "token": "eyJhbGciOiJIUzI1Ni...",
+                  "roles": [
+                    "Employee"
+                  ],
+                  "shift": [
+                    {
+                      "id": 0,
+                      "startTime": "08:00",
+                      "endTime": "16:00",
+                      "employeeId": ""
+                    }
+                  ],
+                  "branch": {
+                    "id": 0,
+                    "name": "Main HQ",
+                    "latitude": null,
+                    "longitude": null,
+                    "radius": 200
+                  },
+                  "salary": null,
+                  "nationalId": null,
+                  "hiringDate": null,
+                  "dateOfBarth": null,
+                  "gender": null,
+                  "phoneNumber": null,
+                  "address": null
+                }
               }
             }
           },
@@ -162,12 +254,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /Account/ResetPassword\ninterface ResetPasswordDTO {\n  /** The security token received via email. */\n  token: string;\n  /** The employee's registered email address. */\n  email: string;\n  /** The new secure password for the account. */\n  password: string;\n}\n\ninterface AuthenticationDTO {\n  /** Status message regarding the authentication attempt. */\n  message?: string | null;\n  /** Unique Employee Identifier (GUID). */\n  id?: string | null;\n  /** Full legal name of the employee. */\n  name?: string | null;\n  /** Registered work email address. */\n  email?: string | null;\n  /** Bearer Token (JWT) for authorizing subsequent API requests. */\n  token?: string | null;\n  /** Assigned system roles (e.g., Admin, Employee). */\n  roles?: string[] | null;\n  /** List of work shifts assigned to this employee. */\n  shift?: ShiftDTO[] | null;\n  branch?: BranchDTO;\n  /** Monthly base salary. */\n  salary?: number | null;\n  /** National ID number. */\n  nationalId?: string | null;\n  /** Format: yyyy/MM/dd */\n  hiringDate?: string | null;\n  /** Format: yyyy/MM/dd */\n  dateOfBarth?: string | null;\n  gender?: string | null;\n  phoneNumber?: string | null;\n  address?: string | null;\n}\n\ninterface ShiftDTO {\n  /** The unique database identifier for the master shift record. */\n  id?: number;\n  /** Shift commencement time. Standardized in 24-hour format (H:mm) without date components. */\n  startTime?: string | null;\n  /** Shift conclusion time. Standardized in 24-hour format (H:mm). If less than StartTime, the shift is logically treated as an overnight operation. */\n  endTime?: string | null;\n  /** The unique Identity GUID of the employee assigned to this shift. Maps to the AspNetUsers table. */\n  employeeId?: string | null;\n}\n\ninterface BranchDTO {\n  /** Unique identifier for the branch. */\n  id?: number;\n  /** Descriptive name of the location. */\n  name?: string | null;\n  /** GPS Latitude for Geo-fencing check-in. */\n  latitude?: number | null;\n  /** GPS Longitude for Geo-fencing check-in. */\n  longitude?: number | null;\n  /** Allowed radius in meters from the coordinates for valid attendance. */\n  radius?: number | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function accountResetPassword(body: ResetPasswordDTO): Promise<AuthenticationDTO> {\n  const res = await fetch(`${BASE_URL}/Account/ResetPassword`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as AuthenticationDTO;\n}\n\n// Usage\nconst result = await accountResetPassword({\n  \"token\": \"QjYyMzU2Q... (Reset Token)\",\n  \"email\": \"ahmed.ali@hrsystem.com\",\n  \"password\": \"StrongPassword@2025\"\n});\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Branchs/GetAll": {
@@ -189,7 +291,22 @@
                     "$ref": "#/components/schemas/DTO.BranchDTOs.BranchDTO"
                   }
                 },
-                "example": [{"id":1,"name":"Cairo Office","latitude":30.0444,"longitude":31.2357,"radius":100},{"id":2,"name":"Alexandria Hub","latitude":31.2001,"longitude":29.9187,"radius":150}]
+                "example": [
+                  {
+                    "id": 1,
+                    "name": "Cairo Office",
+                    "latitude": 30.0444,
+                    "longitude": 31.2357,
+                    "radius": 100
+                  },
+                  {
+                    "id": 2,
+                    "name": "Alexandria Hub",
+                    "latitude": 31.2001,
+                    "longitude": 29.9187,
+                    "radius": 150
+                  }
+                ]
               }
             }
           },
@@ -197,8 +314,11 @@
             "description": "Unauthorized",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -206,12 +326,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"message":"An error occurred while retrieving branches.","error":"Database connection timed out."}
+                "schema": {},
+                "example": {
+                  "message": "An error occurred while retrieving branches.",
+                  "error": "Database connection timed out."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Branchs/GetAll\ninterface BranchDTO {\n  /** Unique identifier for the branch. */\n  id?: number;\n  /** Descriptive name of the location. */\n  name?: string | null;\n  /** GPS Latitude for Geo-fencing check-in. */\n  latitude?: number | null;\n  /** GPS Longitude for Geo-fencing check-in. */\n  longitude?: number | null;\n  /** Allowed radius in meters from the coordinates for valid attendance. */\n  radius?: number | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getAllBranches(token: string): Promise<BranchDTO[]> {\n  const res = await fetch(`${BASE_URL}/Branchs/GetAll`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as BranchDTO[];\n}\n\n// Usage\nconst result = await getAllBranches('<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Branchs/GetById": {
@@ -240,7 +370,13 @@
                 "schema": {
                   "$ref": "#/components/schemas/DTO.BranchDTOs.BranchDTO"
                 },
-                "example": {"id":10,"name":"Main Headquarters","latitude":30.0444,"longitude":31.2357,"radius":200}
+                "example": {
+                  "id": 10,
+                  "name": "Main Headquarters",
+                  "latitude": 30.0444,
+                  "longitude": 31.2357,
+                  "radius": 200
+                }
               }
             }
           },
@@ -248,8 +384,10 @@
             "description": "Not Found",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"message":"Branch with ID 10 not found."}
+                "schema": {},
+                "example": {
+                  "message": "Branch with ID 10 not found."
+                }
               }
             }
           },
@@ -257,12 +395,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Branchs/GetById\ninterface BranchDTO {\n  /** Unique identifier for the branch. */\n  id?: number;\n  /** Descriptive name of the location. */\n  name?: string | null;\n  /** GPS Latitude for Geo-fencing check-in. */\n  latitude?: number | null;\n  /** GPS Longitude for Geo-fencing check-in. */\n  longitude?: number | null;\n  /** Allowed radius in meters from the coordinates for valid attendance. */\n  radius?: number | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getBranchProfile(id?: number, token: string): Promise<BranchDTO> {\n  const query = new URLSearchParams();\n  if (id !== undefined) query.set('id', String(id));\n  const res = await fetch(`${BASE_URL}/Branchs/GetById?${query}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as BranchDTO;\n}\n\n// Usage\nconst result = await getBranchProfile('<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Branchs/CreateBranch": {
@@ -279,7 +427,12 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.BranchDTOs.AddBranchDTO"
               },
-              "example": {"name":"New Cairo Branch","latitude":30.0131,"longitude":31.4514,"radius":100}
+              "example": {
+                "name": "New Cairo Branch",
+                "latitude": 30.0131,
+                "longitude": 31.4514,
+                "radius": 100
+              }
             }
           }
         },
@@ -291,7 +444,13 @@
                 "schema": {
                   "$ref": "#/components/schemas/DTO.BranchDTOs.BranchDTO"
                 },
-                "example": {"id":3,"name":"New Cairo Branch","latitude":30.0131,"longitude":31.4514,"radius":100}
+                "example": {
+                  "id": 3,
+                  "name": "New Cairo Branch",
+                  "latitude": 30.0131,
+                  "longitude": 31.4514,
+                  "radius": 100
+                }
               }
             }
           },
@@ -299,8 +458,11 @@
             "description": "Unauthorized",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -308,12 +470,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /Branchs/CreateBranch\ninterface AddBranchDTO {\n  /** Unique descriptive name for the new branch. */\n  name: string;\n  /** GPS Latitude coordinate for the branch center point. */\n  latitude?: number;\n  /** GPS Longitude coordinate for the branch center point. */\n  longitude?: number;\n  /** The circular boundary radius (in meters) for valid attendance check-ins. */\n  radius?: number;\n}\n\ninterface BranchDTO {\n  /** Unique identifier for the branch. */\n  id?: number;\n  /** Descriptive name of the location. */\n  name?: string | null;\n  /** GPS Latitude for Geo-fencing check-in. */\n  latitude?: number | null;\n  /** GPS Longitude for Geo-fencing check-in. */\n  longitude?: number | null;\n  /** Allowed radius in meters from the coordinates for valid attendance. */\n  radius?: number | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function postBranch(body: AddBranchDTO, token: string): Promise<BranchDTO> {\n  const res = await fetch(`${BASE_URL}/Branchs/CreateBranch`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as BranchDTO;\n}\n\n// Usage\nconst result = await postBranch({\n  \"name\": \"New Cairo Branch\",\n  \"latitude\": 30.0131,\n  \"longitude\": 31.4514,\n  \"radius\": 100\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Branchs/UpdateBranch": {
@@ -330,7 +502,13 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.BranchDTOs.BranchDTO"
               },
-              "example": {"id":1,"name":"Main Branch - New Building","latitude":null,"longitude":null,"radius":300}
+              "example": {
+                "id": 1,
+                "name": "Main Branch - New Building",
+                "latitude": null,
+                "longitude": null,
+                "radius": 300
+              }
             }
           }
         },
@@ -339,8 +517,17 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"message":"Successfully updated branch","updatedBranch":{"id":1,"name":"Main Branch - New Building","latitude":30.0444,"longitude":31.2357,"radius":300}}
+                "schema": {},
+                "example": {
+                  "message": "Successfully updated branch",
+                  "updatedBranch": {
+                    "id": 1,
+                    "name": "Main Branch - New Building",
+                    "latitude": 30.0444,
+                    "longitude": 31.2357,
+                    "radius": 300
+                  }
+                }
               }
             }
           },
@@ -348,8 +535,10 @@
             "description": "Not Found",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"message":"Branch with ID 99 not found."}
+                "schema": {},
+                "example": {
+                  "message": "Branch with ID 99 not found."
+                }
               }
             }
           },
@@ -357,12 +546,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"message":"An error occurred while updating the branch.","error":"Branch ID must be a positive integer."}
+                "schema": {},
+                "example": {
+                  "message": "An error occurred while updating the branch.",
+                  "error": "Branch ID must be a positive integer."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// PUT /Branchs/UpdateBranch\ninterface BranchDTO {\n  /** Unique identifier for the branch. */\n  id?: number;\n  /** Descriptive name of the location. */\n  name?: string | null;\n  /** GPS Latitude for Geo-fencing check-in. */\n  latitude?: number | null;\n  /** GPS Longitude for Geo-fencing check-in. */\n  longitude?: number | null;\n  /** Allowed radius in meters from the coordinates for valid attendance. */\n  radius?: number | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function putBranch(body: BranchDTO, token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/Branchs/UpdateBranch`, {\n    method: 'PUT',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await putBranch({\n  \"id\": 1,\n  \"name\": \"Main Branch - New Building\",\n  \"latitude\": null,\n  \"longitude\": null,\n  \"radius\": 300\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Branchs/DeleteBranch/{id}": {
@@ -400,8 +599,10 @@
             "description": "Not Found",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"message":"Branch with ID 10 not found."}
+                "schema": {},
+                "example": {
+                  "message": "Branch with ID 10 not found."
+                }
               }
             }
           },
@@ -409,12 +610,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"message":"An error occurred while deleting the branch.","error":"Branch ID must be a positive integer."}
+                "schema": {},
+                "example": {
+                  "message": "An error occurred while deleting the branch.",
+                  "error": "Branch ID must be a positive integer."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// DELETE /Branchs/DeleteBranch/{id}\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function terminateBranch(id: number, token: string): Promise<string> {\n  const res = await fetch(`${BASE_URL}/Branchs/DeleteBranch/${id}`, {\n    method: 'DELETE',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as string;\n}\n\n// Usage\nconst result = await terminateBranch(1, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Roles/Create": {
@@ -431,7 +642,9 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.RoleDTOs.RoleCreateDTO"
               },
-              "example": {"roleName":"TechnicalLead"}
+              "example": {
+                "roleName": "TechnicalLead"
+              }
             }
           }
         },
@@ -440,8 +653,15 @@
             "description": "Created",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"message":"Role created successfully.","data":{"id":"guid-550e8400","name":"TechnicalLead"}}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "message": "Role created successfully.",
+                  "data": {
+                    "id": "guid-550e8400",
+                    "name": "TechnicalLead"
+                  }
+                }
               }
             }
           },
@@ -449,8 +669,11 @@
             "description": "Bad Request",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"Error creating role. Role may already exist or invalid data provided."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "Error creating role. Role may already exist or invalid data provided."
+                }
               }
             }
           },
@@ -458,8 +681,11 @@
             "description": "Unauthorized",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -467,12 +693,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /Roles/Create\ninterface RoleCreateDTO {\n  roleName: string;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function postNewRole(body: RoleCreateDTO, token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/Roles/Create`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await postNewRole({\n  \"roleName\": \"TechnicalLead\"\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Roles/GetAll": {
@@ -488,8 +724,25 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"message":"Roles retrieved successfully.","data":[{"id":"6b29-role-id","name":"Admin"},{"id":"8d31-role-id","name":"HR_Manager"},{"id":"1f92-role-id","name":"Employee"}]}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "message": "Roles retrieved successfully.",
+                  "data": [
+                    {
+                      "id": "6b29-role-id",
+                      "name": "Admin"
+                    },
+                    {
+                      "id": "8d31-role-id",
+                      "name": "HR_Manager"
+                    },
+                    {
+                      "id": "1f92-role-id",
+                      "name": "Employee"
+                    }
+                  ]
+                }
               }
             }
           },
@@ -497,8 +750,11 @@
             "description": "Unauthorized",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -506,8 +762,11 @@
             "description": "Forbidden",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -515,12 +774,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Roles/GetAll\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getAllSecurityRoles(token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/Roles/GetAll`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await getAllSecurityRoles('<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Roles/GetById/{id}": {
@@ -546,8 +815,15 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"message":"Role retrieved successfully.","data":{"id":"role-123-guid","name":"Admin"}}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "message": "Role retrieved successfully.",
+                  "data": {
+                    "id": "role-123-guid",
+                    "name": "Admin"
+                  }
+                }
               }
             }
           },
@@ -555,8 +831,11 @@
             "description": "Not Found",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"No role found with ID role-999."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "No role found with ID role-999."
+                }
               }
             }
           },
@@ -564,12 +843,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Roles/GetById/{id}\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getSingleSecurityRole(id: string, token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/Roles/GetById/${id}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await getSingleSecurityRole('id', '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Roles/Update": {
@@ -586,7 +875,10 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.RoleDTOs.RoleUpdateDTO"
               },
-              "example": {"roleId":"e2b1-role-id","roleName":"Super_Admin"}
+              "example": {
+                "roleId": "e2b1-role-id",
+                "roleName": "Super_Admin"
+              }
             }
           }
         },
@@ -595,8 +887,15 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"message":"Role updated successfully.","data":{"id":"e2b1-role-id","name":"Super_Admin"}}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "message": "Role updated successfully.",
+                  "data": {
+                    "id": "e2b1-role-id",
+                    "name": "Super_Admin"
+                  }
+                }
               }
             }
           },
@@ -604,8 +903,11 @@
             "description": "Bad Request",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -613,8 +915,11 @@
             "description": "Not Found",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"No role found with ID e2b1-role-id or error updating role."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "No role found with ID e2b1-role-id or error updating role."
+                }
               }
             }
           },
@@ -622,12 +927,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// PUT /Roles/Update\ninterface RoleUpdateDTO {\n  /** The unique identifier (GUID) of the role to be modified. */\n  roleId: string;\n  /** The new descriptive name for the role. */\n  roleName: string;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function putSecurityRole(body: RoleUpdateDTO, token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/Roles/Update`, {\n    method: 'PUT',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await putSecurityRole({\n  \"roleId\": \"e2b1-role-id\",\n  \"roleName\": \"Super_Admin\"\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Roles/Delete/{id}": {
@@ -653,8 +968,11 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"message":"Role deleted successfully."}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "message": "Role deleted successfully."
+                }
               }
             }
           },
@@ -662,8 +980,11 @@
             "description": "Unauthorized",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -671,8 +992,11 @@
             "description": "Not Found",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"No role found with ID role-uuid-999 or error deleting role."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "No role found with ID role-uuid-999 or error deleting role."
+                }
               }
             }
           },
@@ -680,12 +1004,23 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"An error occurred while deleting the role.","error":"Role ID cannot be null or empty."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "An error occurred while deleting the role.",
+                  "error": "Role ID cannot be null or empty."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// DELETE /Roles/Delete/{id}\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function terminateSecurityRole(id: string, token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/Roles/Delete/${id}`, {\n    method: 'DELETE',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await terminateSecurityRole('id', '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Users/AddUserToRole": {
@@ -702,7 +1037,13 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.RoleDTOs.UpdateUserRolesDTO"
               },
-              "example": {"userId":"emp-uuid-550","roleName":["Admin","HR_Manager"]}
+              "example": {
+                "userId": "emp-uuid-550",
+                "roleName": [
+                  "Admin",
+                  "HR_Manager"
+                ]
+              }
             }
           }
         },
@@ -711,8 +1052,11 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"message":"User with ID 'emp-uuid-550' added to roles 'Admin, HR_Manager' successfully."}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "message": "User with ID 'emp-uuid-550' added to roles 'Admin, HR_Manager' successfully."
+                }
               }
             }
           },
@@ -720,8 +1064,12 @@
             "description": "Bad Request",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"The following roles do not exist: SuperAdmin.","errors":null}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "The following roles do not exist: SuperAdmin.",
+                  "errors": null
+                }
               }
             }
           },
@@ -729,8 +1077,11 @@
             "description": "Unauthorized",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -738,12 +1089,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /Users/AddUserToRole\ninterface UpdateUserRolesDTO {\n  /** The unique identifier (GUID) of the target employee. */\n  userId: string;\n  /** A collection of role names to be assigned. Note: Existing roles for this user will be removed and replaced by these. */\n  roleName: string[];\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function syncUserRoles(body: UpdateUserRolesDTO, token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/Users/AddUserToRole`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await syncUserRoles({\n  \"userId\": \"emp-uuid-550\",\n  \"roleName\": [\n    \"Admin\",\n    \"HR_Manager\"\n  ]\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Role/users/{userId}/roles/{roleName}": {
@@ -777,8 +1138,11 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"message":"User with ID 'user-123' removed from role 'Editor' successfully."}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "message": "User with ID 'user-123' removed from role 'Editor' successfully."
+                }
               }
             }
           },
@@ -786,8 +1150,12 @@
             "description": "Bad Request",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"User with ID 'user-123' is not in role 'Admin'.","errors":null}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "User with ID 'user-123' is not in role 'Admin'.",
+                  "errors": null
+                }
               }
             }
           },
@@ -795,8 +1163,11 @@
             "description": "Unauthorized",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -804,8 +1175,11 @@
             "description": "Not Found",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -813,12 +1187,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// DELETE /Role/users/{userId}/roles/{roleName}\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function revokeUserRole(userId: string, roleName: string, token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/Role/users/${userId}/roles/${roleName}`, {\n    method: 'DELETE',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await revokeUserRole('userId', 'roleName', '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Users/Create": {
@@ -835,7 +1219,19 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.UserDTOs.CreateUserDTO"
               },
-              "example": {"name":"Khaled Ayman","email":"k.ayman@hrsystem.com","address":"Cairo, Egypt","dateOfBarth":"1995-05-20T00:00:00","phoneNumber":"+201098684485","nationalid":"2950520XXXXXXX","salary":15000,"gender":"Male","dateOfWork":"2026-03-19T00:00:00+02:00","branchId":1,"password":"SecurePassword123!"}
+              "example": {
+                "name": "Khaled Ayman",
+                "email": "k.ayman@hrsystem.com",
+                "address": "Cairo, Egypt",
+                "dateOfBarth": "1995-05-20T00:00:00",
+                "phoneNumber": "+201098684485",
+                "nationalid": "2950520XXXXXXX",
+                "salary": 15000,
+                "gender": "Male",
+                "dateOfWork": "2026-03-19T00:00:00+02:00",
+                "branchId": 1,
+                "password": "SecurePassword123!"
+              }
             }
           }
         },
@@ -844,8 +1240,30 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"message":"User created successfully!","data":{"message":null,"id":"guid-123","name":"Khaled Ayman","email":null,"token":null,"roles":["User"],"shift":null,"branch":null,"salary":null,"nationalId":null,"hiringDate":null,"dateOfBarth":null,"gender":null,"phoneNumber":null,"address":null}}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "message": "User created successfully!",
+                  "data": {
+                    "message": null,
+                    "id": "guid-123",
+                    "name": "Khaled Ayman",
+                    "email": null,
+                    "token": null,
+                    "roles": [
+                      "User"
+                    ],
+                    "shift": null,
+                    "branch": null,
+                    "salary": null,
+                    "nationalId": null,
+                    "hiringDate": null,
+                    "dateOfBarth": null,
+                    "gender": null,
+                    "phoneNumber": null,
+                    "address": null
+                  }
+                }
               }
             }
           },
@@ -853,8 +1271,11 @@
             "description": "Bad Request",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"User with this email already exists."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "User with this email already exists."
+                }
               }
             }
           },
@@ -862,12 +1283,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /Users/Create\ninterface CreateUserDTO {\n  /** Full legal name of the employee (used as Username). */\n  name: string;\n  /** Official work email address (Must be unique). */\n  email: string;\n  /** Current residential address. */\n  address: string;\n  /** Employee's date of birth (ISO Format). */\n  dateOfBarth: string;\n  /** Active mobile or landline number. */\n  phoneNumber: string;\n  /** 14-digit National Identification Number. */\n  nationalid: string;\n  /** Gross monthly base salary. */\n  salary: number;\n  /** Employee gender (Male / Female). */\n  gender: string;\n  /** The official date the employee joined the company. */\n  dateOfWork: string;\n  /** ID of the assigned office branch for geofencing. */\n  branchId: number;\n  /** Account password (Min 8 characters, includes symbols). */\n  password: string;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function postUser(body: CreateUserDTO, token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/Users/Create`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await postUser({\n  \"name\": \"Khaled Ayman\",\n  \"email\": \"k.ayman@hrsystem.com\",\n  \"address\": \"Cairo, Egypt\",\n  \"dateOfBarth\": \"1995-05-20T00:00:00\",\n  \"phoneNumber\": \"+201098684485\",\n  \"nationalid\": \"2950520XXXXXXX\",\n  \"salary\": 15000,\n  \"gender\": \"Male\",\n  \"dateOfWork\": \"2026-03-19T00:00:00+02:00\",\n  \"branchId\": 1,\n  \"password\": \"SecurePassword123!\"\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Users/GetAll": {
@@ -990,8 +1421,12 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"message":"No users found.","data":[]}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "message": "No users found.",
+                  "data": []
+                }
               }
             }
           },
@@ -999,8 +1434,11 @@
             "description": "Unauthorized",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -1008,12 +1446,23 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"An error occurred while retrieving users.","error":"Timeout occurred while querying the database"}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "An error occurred while retrieving users.",
+                  "error": "Timeout occurred while querying the database"
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Users/GetAll\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getPersonnelDirectory(PageNumber?: number, PageSize?: number, Name?: string, Email?: string, PhoneNumber?: string, NationalId?: string, Gender?: string, HiringDate?: string, DateOfBarth?: string, Salary?: number, token: string): Promise<unknown> {\n  const query = new URLSearchParams();\n  if (PageNumber !== undefined) query.set('PageNumber', String(PageNumber));\n  if (PageSize !== undefined) query.set('PageSize', String(PageSize));\n  if (Name !== undefined) query.set('Name', String(Name));\n  if (Email !== undefined) query.set('Email', String(Email));\n  if (PhoneNumber !== undefined) query.set('PhoneNumber', String(PhoneNumber));\n  if (NationalId !== undefined) query.set('NationalId', String(NationalId));\n  if (Gender !== undefined) query.set('Gender', String(Gender));\n  if (HiringDate !== undefined) query.set('HiringDate', String(HiringDate));\n  if (DateOfBarth !== undefined) query.set('DateOfBarth', String(DateOfBarth));\n  if (Salary !== undefined) query.set('Salary', String(Salary));\n  const res = await fetch(`${BASE_URL}/Users/GetAll?${query}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await getPersonnelDirectory('<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Users/GetById/{id}": {
@@ -1039,8 +1488,43 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"message":"User found","data":{"message":null,"id":"emp-7721-v4","name":"Ahmed Ali","email":"ahmed.ali@hrsystem.com","token":null,"roles":["User"],"shift":[{"id":0,"startTime":"09:00","endTime":"17:00","employeeId":""}],"branch":{"id":0,"name":"Main Branch","latitude":null,"longitude":null,"radius":500},"salary":12000,"nationalId":null,"hiringDate":null,"dateOfBarth":null,"gender":null,"phoneNumber":null,"address":null}}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "message": "User found",
+                  "data": {
+                    "message": null,
+                    "id": "emp-7721-v4",
+                    "name": "Ahmed Ali",
+                    "email": "ahmed.ali@hrsystem.com",
+                    "token": null,
+                    "roles": [
+                      "User"
+                    ],
+                    "shift": [
+                      {
+                        "id": 0,
+                        "startTime": "09:00",
+                        "endTime": "17:00",
+                        "employeeId": ""
+                      }
+                    ],
+                    "branch": {
+                      "id": 0,
+                      "name": "Main Branch",
+                      "latitude": null,
+                      "longitude": null,
+                      "radius": 500
+                    },
+                    "salary": 12000,
+                    "nationalId": null,
+                    "hiringDate": null,
+                    "dateOfBarth": null,
+                    "gender": null,
+                    "phoneNumber": null,
+                    "address": null
+                  }
+                }
               }
             }
           },
@@ -1048,8 +1532,11 @@
             "description": "Not Found",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"User with ID '12345' not found."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "User with ID '12345' not found."
+                }
               }
             }
           },
@@ -1057,12 +1544,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Users/GetById/{id}\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getEmployeeProfile(id: string, token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/Users/GetById/${id}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await getEmployeeProfile('id', '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Users/GetEmployeesByBranchId/{BranchId}": {
@@ -1095,7 +1592,38 @@
                     "$ref": "#/components/schemas/DTO.AuthenticationDTOs.AuthenticationDTO"
                   }
                 },
-                "example": [{"message":null,"id":"emp-101","name":"Ahmed Mohamed","email":"ahmed@hrsystem.com","token":null,"roles":null,"shift":[{"id":0,"startTime":"08:00","endTime":"16:00","employeeId":""}],"branch":{"id":5,"name":"Alexandria Branch","latitude":null,"longitude":null,"radius":null},"salary":null,"nationalId":null,"hiringDate":null,"dateOfBarth":null,"gender":null,"phoneNumber":null,"address":null}]
+                "example": [
+                  {
+                    "message": null,
+                    "id": "emp-101",
+                    "name": "Ahmed Mohamed",
+                    "email": "ahmed@hrsystem.com",
+                    "token": null,
+                    "roles": null,
+                    "shift": [
+                      {
+                        "id": 0,
+                        "startTime": "08:00",
+                        "endTime": "16:00",
+                        "employeeId": ""
+                      }
+                    ],
+                    "branch": {
+                      "id": 5,
+                      "name": "Alexandria Branch",
+                      "latitude": null,
+                      "longitude": null,
+                      "radius": null
+                    },
+                    "salary": null,
+                    "nationalId": null,
+                    "hiringDate": null,
+                    "dateOfBarth": null,
+                    "gender": null,
+                    "phoneNumber": null,
+                    "address": null
+                  }
+                ]
               }
             }
           },
@@ -1103,8 +1631,10 @@
             "description": "Not Found",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"message":"No employees found for BranchId: 5"}
+                "schema": {},
+                "example": {
+                  "message": "No employees found for BranchId: 5"
+                }
               }
             }
           },
@@ -1112,12 +1642,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Users/GetEmployeesByBranchId/{BranchId}\ninterface AuthenticationDTO {\n  /** Status message regarding the authentication attempt. */\n  message?: string | null;\n  /** Unique Employee Identifier (GUID). */\n  id?: string | null;\n  /** Full legal name of the employee. */\n  name?: string | null;\n  /** Registered work email address. */\n  email?: string | null;\n  /** Bearer Token (JWT) for authorizing subsequent API requests. */\n  token?: string | null;\n  /** Assigned system roles (e.g., Admin, Employee). */\n  roles?: string[] | null;\n  /** List of work shifts assigned to this employee. */\n  shift?: ShiftDTO[] | null;\n  branch?: BranchDTO;\n  /** Monthly base salary. */\n  salary?: number | null;\n  /** National ID number. */\n  nationalId?: string | null;\n  /** Format: yyyy/MM/dd */\n  hiringDate?: string | null;\n  /** Format: yyyy/MM/dd */\n  dateOfBarth?: string | null;\n  gender?: string | null;\n  phoneNumber?: string | null;\n  address?: string | null;\n}\n\ninterface ShiftDTO {\n  /** The unique database identifier for the master shift record. */\n  id?: number;\n  /** Shift commencement time. Standardized in 24-hour format (H:mm) without date components. */\n  startTime?: string | null;\n  /** Shift conclusion time. Standardized in 24-hour format (H:mm). If less than StartTime, the shift is logically treated as an overnight operation. */\n  endTime?: string | null;\n  /** The unique Identity GUID of the employee assigned to this shift. Maps to the AspNetUsers table. */\n  employeeId?: string | null;\n}\n\ninterface BranchDTO {\n  /** Unique identifier for the branch. */\n  id?: number;\n  /** Descriptive name of the location. */\n  name?: string | null;\n  /** GPS Latitude for Geo-fencing check-in. */\n  latitude?: number | null;\n  /** GPS Longitude for Geo-fencing check-in. */\n  longitude?: number | null;\n  /** Allowed radius in meters from the coordinates for valid attendance. */\n  radius?: number | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getEmployeesByBranch(BranchId: number, token: string): Promise<AuthenticationDTO[]> {\n  const res = await fetch(`${BASE_URL}/Users/GetEmployeesByBranchId/${BranchId}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as AuthenticationDTO[];\n}\n\n// Usage\nconst result = await getEmployeesByBranch(1, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Users/EmployeeVacations/{EmployeeId}": {
@@ -1190,7 +1730,20 @@
                 "schema": {
                   "$ref": "#/components/schemas/DTO.EmployeeDTOs.EmployeeVacationsDTO"
                 },
-                "example": {"employeeName":"Khaled Ayman","totalVacationDays":2.5,"employeeVacationDetails":[{"hours":8,"date":"2025-03-01"},{"hours":4,"date":"2025-03-15"}]}
+                "example": {
+                  "employeeName": "Khaled Ayman",
+                  "totalVacationDays": 2.5,
+                  "employeeVacationDetails": [
+                    {
+                      "hours": 8,
+                      "date": "2025-03-01"
+                    },
+                    {
+                      "hours": 4,
+                      "date": "2025-03-15"
+                    }
+                  ]
+                }
               }
             }
           },
@@ -1198,8 +1751,10 @@
             "description": "Not Found",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"message":"No vacation records found for EmployeeId: emp-123"}
+                "schema": {},
+                "example": {
+                  "message": "No vacation records found for EmployeeId: emp-123"
+                }
               }
             }
           },
@@ -1207,12 +1762,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Users/EmployeeVacations/{EmployeeId}\ninterface EmployeeVacationsDTO {\n  /** The full name of the employee. */\n  employeeName?: string | null;\n  /** Total vacation days calculated by dividing total hours by daily working hours. */\n  totalVacationDays?: number;\n  /** List of specific dates and hours consumed for vacations. */\n  employeeVacationDetails?: EmployeeDetailsDTO[] | null;\n}\n\ninterface EmployeeDetailsDTO {\n  /** Number of vacation hours taken on this specific date. */\n  hours?: number;\n  /** The date of the vacation in YYYY-MM-DD format. */\n  date?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getEmployeeVacationBalance(EmployeeId: string, PageNumber?: number, PageSize?: number, Year?: number, Month?: number, token: string): Promise<EmployeeVacationsDTO> {\n  const query = new URLSearchParams();\n  if (PageNumber !== undefined) query.set('PageNumber', String(PageNumber));\n  if (PageSize !== undefined) query.set('PageSize', String(PageSize));\n  if (Year !== undefined) query.set('Year', String(Year));\n  if (Month !== undefined) query.set('Month', String(Month));\n  const res = await fetch(`${BASE_URL}/Users/EmployeeVacations/${EmployeeId}?${query}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as EmployeeVacationsDTO;\n}\n\n// Usage\nconst result = await getEmployeeVacationBalance('EmployeeId', '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Users/GetAllEmployeesVacations": {
@@ -1274,8 +1839,21 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": [{"employeeName":"Ahmed Mohamed","totalVacationDays":3.5},{"employeeName":"Sara Hassan","totalVacationDays":1},{"employeeName":"John Doe","totalVacationDays":0}]
+                "schema": {},
+                "example": [
+                  {
+                    "employeeName": "Ahmed Mohamed",
+                    "totalVacationDays": 3.5
+                  },
+                  {
+                    "employeeName": "Sara Hassan",
+                    "totalVacationDays": 1
+                  },
+                  {
+                    "employeeName": "John Doe",
+                    "totalVacationDays": 0
+                  }
+                ]
               }
             }
           },
@@ -1283,8 +1861,10 @@
             "description": "Not Found",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"message":"No vacation records found for any employee."}
+                "schema": {},
+                "example": {
+                  "message": "No vacation records found for any employee."
+                }
               }
             }
           },
@@ -1292,12 +1872,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Users/GetAllEmployeesVacations\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getAllStaffVacations(PageNumber?: number, PageSize?: number, Year?: number, Month?: number, token: string): Promise<unknown> {\n  const query = new URLSearchParams();\n  if (PageNumber !== undefined) query.set('PageNumber', String(PageNumber));\n  if (PageSize !== undefined) query.set('PageSize', String(PageSize));\n  if (Year !== undefined) query.set('Year', String(Year));\n  if (Month !== undefined) query.set('Month', String(Month));\n  const res = await fetch(`${BASE_URL}/Users/GetAllEmployeesVacations?${query}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await getAllStaffVacations('<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Users/GetAllEmployeesSalaries": {
@@ -1365,7 +1955,18 @@
                     "$ref": "#/components/schemas/DTO.EmployeeDTOs.EmployeesWithSalaryDTO"
                   }
                 },
-                "example": [{"employeeId":"uuid-1","employeeName":"Ahmed Ali","netSalary":12500.5},{"employeeId":"uuid-2","employeeName":"Sara Hassan","netSalary":15000}]
+                "example": [
+                  {
+                    "employeeId": "uuid-1",
+                    "employeeName": "Ahmed Ali",
+                    "netSalary": 12500.5
+                  },
+                  {
+                    "employeeId": "uuid-2",
+                    "employeeName": "Sara Hassan",
+                    "netSalary": 15000
+                  }
+                ]
               }
             }
           },
@@ -1373,8 +1974,10 @@
             "description": "Not Found",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"message":"No salary records found for any employee."}
+                "schema": {},
+                "example": {
+                  "message": "No salary records found for any employee."
+                }
               }
             }
           },
@@ -1382,12 +1985,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Users/GetAllEmployeesSalaries\ninterface EmployeesWithSalaryDTO {\n  /** The unique Identity GUID of the employee. */\n  employeeId?: string | null;\n  /** The full display name of the employee. */\n  employeeName?: string | null;\n  /** The calculated net salary after all additions and deductions. */\n  netSalary?: number;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getAllStaffSalaries(PageNumber?: number, PageSize?: number, Year?: number, Month?: number, token: string): Promise<EmployeesWithSalaryDTO[]> {\n  const query = new URLSearchParams();\n  if (PageNumber !== undefined) query.set('PageNumber', String(PageNumber));\n  if (PageSize !== undefined) query.set('PageSize', String(PageSize));\n  if (Year !== undefined) query.set('Year', String(Year));\n  if (Month !== undefined) query.set('Month', String(Month));\n  const res = await fetch(`${BASE_URL}/Users/GetAllEmployeesSalaries?${query}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as EmployeesWithSalaryDTO[];\n}\n\n// Usage\nconst result = await getAllStaffSalaries('<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Users/EmployeeSalaryDetails/{EmployeeId}": {
@@ -1432,7 +2045,21 @@
                 "schema": {
                   "$ref": "#/components/schemas/DTO.EmployeeDTOs.SalaryDetailsDTO"
                 },
-                "example": {"employeeName":"Ahmed Ali","baseSalary":12000,"overTime":10,"overTimeSalary":500,"lateTime":1,"lateTimeSalary":50,"numberOfAbsentDays":0,"absentDaysSalary":0,"salesPercentage":1000,"fridaySalary":200,"totalSalary":13650,"month":3,"year":2026}
+                "example": {
+                  "employeeName": "Ahmed Ali",
+                  "baseSalary": 12000,
+                  "overTime": 10,
+                  "overTimeSalary": 500,
+                  "lateTime": 1,
+                  "lateTimeSalary": 50,
+                  "numberOfAbsentDays": 0,
+                  "absentDaysSalary": 0,
+                  "salesPercentage": 1000,
+                  "fridaySalary": 200,
+                  "totalSalary": 13650,
+                  "month": 3,
+                  "year": 2026
+                }
               }
             }
           },
@@ -1440,8 +2067,10 @@
             "description": "Not Found",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"message":"No salary records found for EmployeeId: emp-99"}
+                "schema": {},
+                "example": {
+                  "message": "No salary records found for EmployeeId: emp-99"
+                }
               }
             }
           },
@@ -1449,12 +2078,21 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"message":"General settings not found."}
+                "schema": {},
+                "example": {
+                  "message": "General settings not found."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Users/EmployeeSalaryDetails/{EmployeeId}\ninterface SalaryDetailsDTO {\n  /** Full display name of the employee. */\n  employeeName?: string | null;\n  /** The fixed monthly base salary. */\n  baseSalary?: number;\n  /** Total hours of approved overtime work. */\n  overTime?: number;\n  /** Monetary reward for overtime based on system rates. */\n  overTimeSalary?: number;\n  /** Total cumulative hours of lateness. */\n  lateTime?: number;\n  /** Deduction amount for late arrival. */\n  lateTimeSalary?: number;\n  /** Total days marked as absent without excuse. */\n  numberOfAbsentDays?: number;\n  /** Total deduction for absenteeism. */\n  absentDaysSalary?: number;\n  /** Commission or sales-based incentive. */\n  salesPercentage?: number;\n  /** Additional pay for working on Fridays (if applicable). */\n  fridaySalary?: number;\n  /** The final net salary amount after all adjustments. */\n  totalSalary?: number;\n  /** Billing month. */\n  month?: number;\n  /** Billing year. */\n  year?: number;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getDetailedPayrollSlip(EmployeeId: string, month?: number, year?: number, token: string): Promise<SalaryDetailsDTO> {\n  const query = new URLSearchParams();\n  if (month !== undefined) query.set('month', String(month));\n  if (year !== undefined) query.set('year', String(year));\n  const res = await fetch(`${BASE_URL}/Users/EmployeeSalaryDetails/${EmployeeId}?${query}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as SalaryDetailsDTO;\n}\n\n// Usage\nconst result = await getDetailedPayrollSlip('EmployeeId', '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Users/Edit": {
@@ -1471,7 +2109,19 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.UserDTOs.UpdateUserDTO"
               },
-              "example": {"id":"emp-uuid-123","name":"Ahmed Ali Updated","email":null,"address":null,"dateOfBarth":null,"phoneNumber":null,"nationalId":null,"salary":20000,"gender":null,"dateOfWork":null,"branchId":5}
+              "example": {
+                "id": "emp-uuid-123",
+                "name": "Ahmed Ali Updated",
+                "email": null,
+                "address": null,
+                "dateOfBarth": null,
+                "phoneNumber": null,
+                "nationalId": null,
+                "salary": 20000,
+                "gender": null,
+                "dateOfWork": null,
+                "branchId": 5
+              }
             }
           }
         },
@@ -1480,8 +2130,11 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"message":"User updated successfully."}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "message": "User updated successfully."
+                }
               }
             }
           },
@@ -1489,8 +2142,14 @@
             "description": "Bad Request",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"Invalid user data provided.","errors":["The Email field is not a valid e-mail address."]}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "Invalid user data provided.",
+                  "errors": [
+                    "The Email field is not a valid e-mail address."
+                  ]
+                }
               }
             }
           },
@@ -1498,8 +2157,11 @@
             "description": "Not Found",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"User with ID 'emp-uuid-123' not found or could not be updated."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "User with ID 'emp-uuid-123' not found or could not be updated."
+                }
               }
             }
           },
@@ -1507,12 +2169,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// PUT /Users/Edit\ninterface UpdateUserDTO {\n  /** The unique Identity GUID of the user to be updated. */\n  id: string;\n  /** Updated full name (also updates UserName). */\n  name?: string | null;\n  /** Updated work email address. */\n  email?: string | null;\n  /** Updated residential address. */\n  address?: string | null;\n  /** Updated date of birth. */\n  dateOfBarth?: string | null;\n  /** Updated contact phone number. */\n  phoneNumber?: string | null;\n  /** Updated National ID number. */\n  nationalId?: string | null;\n  /** Adjusted gross base salary. */\n  salary?: number | null;\n  /** Updated gender (Male / Female). */\n  gender?: string | null;\n  /** Adjusted official hiring date. */\n  dateOfWork?: string | null;\n  /** ID of the newly assigned office branch. */\n  branchId?: number | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function updateEmployeeProfile(body: UpdateUserDTO, token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/Users/Edit`, {\n    method: 'PUT',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await updateEmployeeProfile({\n  \"id\": \"emp-uuid-123\",\n  \"name\": \"Ahmed Ali Updated\",\n  \"email\": null,\n  \"address\": null,\n  \"dateOfBarth\": null,\n  \"phoneNumber\": null,\n  \"nationalId\": null,\n  \"salary\": 20000,\n  \"gender\": null,\n  \"dateOfWork\": null,\n  \"branchId\": 5\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Users/UpdateSalary": {
@@ -1529,7 +2201,12 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.UserDTOs.UpdateSalaryDTO"
               },
-              "example": {"employeeId":"uuid-12345","netSalary":14500.75,"month":3,"year":2026}
+              "example": {
+                "employeeId": "uuid-12345",
+                "netSalary": 14500.75,
+                "month": 3,
+                "year": 2026
+              }
             }
           }
         },
@@ -1538,8 +2215,11 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"message":"Salary updated successfully."}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "message": "Salary updated successfully."
+                }
               }
             }
           },
@@ -1547,8 +2227,11 @@
             "description": "Bad Request",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"Net salary cannot be negative."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "Net salary cannot be negative."
+                }
               }
             }
           },
@@ -1556,8 +2239,11 @@
             "description": "Not Found",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"Employee not found."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "Employee not found."
+                }
               }
             }
           },
@@ -1565,12 +2251,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// PUT /Users/UpdateSalary\ninterface UpdateSalaryDTO {\n  /** The unique Identity GUID of the employee. */\n  employeeId: string;\n  /** The new net salary value to be assigned. Must be non-negative. */\n  netSalary?: number;\n  /** The specific month for which the salary is being adjusted (1-12). */\n  month?: number;\n  /** The specific fiscal year for the adjustment. */\n  year?: number;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function manualSalaryAdjustment(body: UpdateSalaryDTO, token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/Users/UpdateSalary`, {\n    method: 'PUT',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await manualSalaryAdjustment({\n  \"employeeId\": \"uuid-12345\",\n  \"netSalary\": 14500.75,\n  \"month\": 3,\n  \"year\": 2026\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Users/UpdateWorkStatistics": {
@@ -1587,7 +2283,12 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.EmployeeDTOs.UpdateWorkStatisticsDTO"
               },
-              "example": {"employeeId":"uuid-employee-123","date":"2026-03-19T00:00:00","type":"Overtime","hours":3}
+              "example": {
+                "employeeId": "uuid-employee-123",
+                "date": "2026-03-19T00:00:00",
+                "type": "Overtime",
+                "hours": 3
+              }
             }
           }
         },
@@ -1596,8 +2297,11 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"message":"Record updated successfully."}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "message": "Record updated successfully."
+                }
               }
             }
           },
@@ -1605,8 +2309,11 @@
             "description": "Bad Request",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"Invalid Type. Must be 'Absent', 'Vacation', 'Overtime', or 'LateHours'."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "Invalid Type. Must be 'Absent', 'Vacation', 'Overtime', or 'LateHours'."
+                }
               }
             }
           },
@@ -1614,8 +2321,11 @@
             "description": "Not Found",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"Record not found."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "Record not found."
+                }
               }
             }
           },
@@ -1623,12 +2333,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// PUT /Users/UpdateWorkStatistics\ninterface UpdateWorkStatisticsDTO {\n  /** The unique Identity GUID of the employee. */\n  employeeId: string;\n  /** The specific calendar date to be updated. */\n  date: string;\n  /** The category of statistic to update. Supported values: 'Absent', 'Vacation', 'Overtime', 'Late'. */\n  type: string;\n  /** The corrected number of hours to be saved. Must be zero or positive. */\n  hours?: number;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function putWorkStatistics(body: UpdateWorkStatisticsDTO, token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/Users/UpdateWorkStatistics`, {\n    method: 'PUT',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await putWorkStatistics({\n  \"employeeId\": \"uuid-employee-123\",\n  \"date\": \"2026-03-19T00:00:00\",\n  \"type\": \"Overtime\",\n  \"hours\": 3\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Users/Delete/{id}": {
@@ -1654,8 +2374,11 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"message":"User and associated records deleted successfully."}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "message": "User and associated records deleted successfully."
+                }
               }
             }
           },
@@ -1663,8 +2386,11 @@
             "description": "Unauthorized",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -1672,8 +2398,11 @@
             "description": "Not Found",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"User with ID 'guid-123' not found or could not be deleted."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "User with ID 'guid-123' not found or could not be deleted."
+                }
               }
             }
           },
@@ -1681,12 +2410,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// DELETE /Users/Delete/{id}\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function terminateUserAccount(id: string, token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/Users/Delete/${id}`, {\n    method: 'DELETE',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await terminateUserAccount('id', '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Users/UpdateSalesPercentage": {
@@ -1703,7 +2442,13 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.UserDTOs.UpdateSalesPresentageDTO"
               },
-              "example": {"employeeId":"uuid-employee-55","salesPercentage":2000.50,"fridaySalary":300.00,"month":3,"year":2026}
+              "example": {
+                "employeeId": "uuid-employee-55",
+                "salesPercentage": 2000.5,
+                "fridaySalary": 300,
+                "month": 3,
+                "year": 2026
+              }
             }
           }
         },
@@ -1712,8 +2457,11 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"message":"Sales percentage updated successfully."}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "message": "Sales percentage updated successfully."
+                }
               }
             }
           },
@@ -1721,8 +2469,11 @@
             "description": "Bad Request",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -1730,8 +2481,11 @@
             "description": "Not Found",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"Employee not found."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "Employee not found."
+                }
               }
             }
           },
@@ -1739,12 +2493,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// PUT /Users/UpdateSalesPercentage\ninterface UpdateSalesPresentageDTO {\n  /** The unique Identity GUID of the employee. */\n  employeeId?: string | null;\n  /** The sales commission or incentive amount to be added. */\n  salesPercentage?: number | null;\n  /** The additional daily rate for working on Fridays. */\n  fridaySalary?: number | null;\n  /** The month for which these additions apply (1-12). */\n  month?: number;\n  /** The fiscal year for these additions. */\n  year?: number;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function putAdditionalIncentives(body: UpdateSalesPresentageDTO, token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/Users/UpdateSalesPercentage`, {\n    method: 'PUT',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await putAdditionalIncentives({\n  \"employeeId\": \"uuid-employee-55\",\n  \"salesPercentage\": 2000.5,\n  \"fridaySalary\": 300,\n  \"month\": 3,\n  \"year\": 2026\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Attendance/TakeAttendance": {
@@ -1761,7 +2525,12 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.AttendanceDTOs.AttendanceDTO"
               },
-              "example": {"timeOfAttend":"2025-03-24T10:45:00+02:00","latitude":30.0444,"longitude":31.2357,"employeeId":"emp-7721-v4"}
+              "example": {
+                "timeOfAttend": "2025-03-24T10:45:00+02:00",
+                "latitude": 30.0444,
+                "longitude": 31.2357,
+                "employeeId": "emp-7721-v4"
+              }
             }
           }
         },
@@ -1781,8 +2550,11 @@
             "description": "Bad Request",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"Employee is not within the branch's designated area."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "Employee is not within the branch's designated area."
+                }
               }
             }
           },
@@ -1790,8 +2562,11 @@
             "description": "Unprocessable Content",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"Attendance must be recorded between 30 minutes before the shift starts and 1 hour before the shift ends."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "Attendance must be recorded between 30 minutes before the shift starts and 1 hour before the shift ends."
+                }
               }
             }
           },
@@ -1799,12 +2574,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /Attendance/TakeAttendance\ninterface AttendanceDTO {\n  /** The exact timestamp of the check-in attempt. */\n  timeOfAttend: string;\n  /** Current GPS Latitude of the employee's device. */\n  latitude: number;\n  /** Current GPS Longitude of the employee's device. */\n  longitude: number;\n  /** The Identity GUID of the employee. */\n  employeeId: string;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function postAttendance(body: AttendanceDTO, token: string): Promise<string> {\n  const res = await fetch(`${BASE_URL}/Attendance/TakeAttendance`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as string;\n}\n\n// Usage\nconst result = await postAttendance({\n  \"timeOfAttend\": \"2025-03-24T10:45:00+02:00\",\n  \"latitude\": 30.0444,\n  \"longitude\": 31.2357,\n  \"employeeId\": \"emp-7721-v4\"\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Attendance/TakeLeave": {
@@ -1821,7 +2606,12 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.AttendanceDTOs.LeaveDTO"
               },
-              "example": {"timeOfLeave":"2025-03-24T19:15:00+02:00","latitude":30.0444,"longitude":31.2357,"employeeId":"emp-7721-v4"}
+              "example": {
+                "timeOfLeave": "2025-03-24T19:15:00+02:00",
+                "latitude": 30.0444,
+                "longitude": 31.2357,
+                "employeeId": "emp-7721-v4"
+              }
             }
           }
         },
@@ -1830,8 +2620,12 @@
             "description": "Created",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"employeeId":"emp-7721-v4","message":"Leave recorded successfully."}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "employeeId": "emp-7721-v4",
+                  "message": "Leave recorded successfully."
+                }
               }
             }
           },
@@ -1839,8 +2633,11 @@
             "description": "Bad Request",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"Employee is not within the branch's designated area."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "Employee is not within the branch's designated area."
+                }
               }
             }
           },
@@ -1848,8 +2645,11 @@
             "description": "Unprocessable Content",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -1857,12 +2657,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /Attendance/TakeLeave\ninterface LeaveDTO {\n  /** The exact timestamp of the check-out (leave) attempt. */\n  timeOfLeave: string;\n  /** Current GPS Latitude for location verification. */\n  latitude: number;\n  /** Current GPS Longitude for location verification. */\n  longitude: number;\n  /** The Identity GUID of the employee. */\n  employeeId: string;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function postLeave(body: LeaveDTO, token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/Attendance/TakeLeave`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await postLeave({\n  \"timeOfLeave\": \"2025-03-24T19:15:00+02:00\",\n  \"latitude\": 30.0444,\n  \"longitude\": 31.2357,\n  \"employeeId\": \"emp-7721-v4\"\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Attendance/TakeLeaveByAdmin": {
@@ -1879,7 +2689,11 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.AttendanceAndLeaveDTOs.LeaveByAdminDTO"
               },
-              "example": {"employeeId":"emp-7721-v4","shiftId":1,"leaveDate":"2026-03-19T00:00:00+02:00"}
+              "example": {
+                "employeeId": "emp-7721-v4",
+                "shiftId": 1,
+                "leaveDate": "2026-03-19T00:00:00+02:00"
+              }
             }
           }
         },
@@ -1899,8 +2713,15 @@
             "description": "Bad Request",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"Invalid input data.","errors":["The ShiftId field is required.","Invalid Date Format"]}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "Invalid input data.",
+                  "errors": [
+                    "The ShiftId field is required.",
+                    "Invalid Date Format"
+                  ]
+                }
               }
             }
           },
@@ -1908,8 +2729,11 @@
             "description": "Unprocessable Content",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"Employee does not exist or is not assigned to this shift."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "Employee does not exist or is not assigned to this shift."
+                }
               }
             }
           },
@@ -1917,12 +2741,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /Attendance/TakeLeaveByAdmin\ninterface LeaveByAdminDTO {\n  /** The unique Identity GUID of the employee. */\n  employeeId: string;\n  /** The specific Shift ID to record the leave against. */\n  shiftId: number;\n  /** The targeted date for the leave record. */\n  leaveDate: string;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function postLeaveByAdmin(body: LeaveByAdminDTO, token: string): Promise<string> {\n  const res = await fetch(`${BASE_URL}/Attendance/TakeLeaveByAdmin`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as string;\n}\n\n// Usage\nconst result = await postLeaveByAdmin({\n  \"employeeId\": \"emp-7721-v4\",\n  \"shiftId\": 1,\n  \"leaveDate\": \"2026-03-19T00:00:00+02:00\"\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Shifts/Create": {
@@ -1939,22 +2773,15 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.ShiftDTOs.AddShiftDTO"
               },
-              "example": {"startTime":"22:00","endTime":"06:00","employeeId":"emp-9921-guid"}
+              "example": {
+                "startTime": "22:00",
+                "endTime": "06:00",
+                "employeeId": "emp-9921-guid"
+              }
             }
           }
         },
         "responses": {
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "string"
-                },
-                "example": "Employee with the provided ID was not found in the system."
-              }
-            }
-          },
           "201": {
             "description": "Created",
             "content": {
@@ -1962,7 +2789,11 @@
                 "schema": {
                   "$ref": "#/components/schemas/DTO.ShiftDTOs.AddShiftDTO"
                 },
-                "example": {"startTime":"22:00","endTime":"06:00","employeeId":"emp-9921-guid"}
+                "example": {
+                  "startTime": "22:00",
+                  "endTime": "06:00",
+                  "employeeId": "emp-9921-guid"
+                }
               }
             }
           },
@@ -1981,8 +2812,22 @@
             "description": "Unauthorized",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Employee with the provided ID was not found in the system."
               }
             }
           },
@@ -1990,12 +2835,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /Shifts/Create\ninterface AddShiftDTO {\n  /** Shift start time in 24-hour format (H:mm). */\n  startTime: string;\n  /** Shift end time in 24-hour format (H:mm). Supports overnight (e.g., Start 22:00, End 06:00). */\n  endTime: string;\n  /** The unique Identity GUID of the employee to be assigned. */\n  employeeId: string;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function postShift(body: AddShiftDTO, token: string): Promise<AddShiftDTO> {\n  const res = await fetch(`${BASE_URL}/Shifts/Create`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as AddShiftDTO;\n}\n\n// Usage\nconst result = await postShift({\n  \"startTime\": \"22:00\",\n  \"endTime\": \"06:00\",\n  \"employeeId\": \"emp-9921-guid\"\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Shifts/Update": {
@@ -2012,7 +2867,12 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.ShiftDTOs.ShiftDTO"
               },
-              "example": {"id":10,"startTime":"18:00","endTime":"02:00","employeeId":"emp-7721-v4"}
+              "example": {
+                "id": 10,
+                "startTime": "18:00",
+                "endTime": "02:00",
+                "employeeId": "emp-7721-v4"
+              }
             }
           }
         },
@@ -2032,7 +2892,7 @@
             "description": "Bad Request",
             "content": {
               "application/json": {
-                "schema": { },
+                "schema": {},
                 "example": "Invalid shift duration: Shift cannot be zero or exceed 24 hours."
               }
             }
@@ -2052,12 +2912,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// PUT /Shifts/Update\ninterface ShiftDTO {\n  /** The unique database identifier for the master shift record. */\n  id?: number;\n  /** Shift commencement time. Standardized in 24-hour format (H:mm) without date components. */\n  startTime?: string | null;\n  /** Shift conclusion time. Standardized in 24-hour format (H:mm). If less than StartTime, the shift is logically treated as an overnight operation. */\n  endTime?: string | null;\n  /** The unique Identity GUID of the employee assigned to this shift. Maps to the AspNetUsers table. */\n  employeeId?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function putShift(body: ShiftDTO, token: string): Promise<string> {\n  const res = await fetch(`${BASE_URL}/Shifts/Update`, {\n    method: 'PUT',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as string;\n}\n\n// Usage\nconst result = await putShift({\n  \"id\": 10,\n  \"startTime\": \"18:00\",\n  \"endTime\": \"02:00\",\n  \"employeeId\": \"emp-7721-v4\"\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Shifts/Delete": {
@@ -2074,7 +2944,10 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.ShiftDTOs.DeleteShiftDTO"
               },
-              "example": {"shiftId":12,"employeeId":"emp-9912-guid"}
+              "example": {
+                "shiftId": 12,
+                "employeeId": "emp-9912-guid"
+              }
             }
           }
         },
@@ -2094,8 +2967,11 @@
             "description": "Bad Request",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -2114,12 +2990,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// DELETE /Shifts/Delete\ninterface DeleteShiftDTO {\n  /** The unique identifier of the Master Shift. */\n  shiftId: number;\n  /** The Identity GUID of the employee currently assigned to this shift. */\n  employeeId: string;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function deleteShift(body: DeleteShiftDTO, token: string): Promise<string> {\n  const res = await fetch(`${BASE_URL}/Shifts/Delete`, {\n    method: 'DELETE',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as string;\n}\n\n// Usage\nconst result = await deleteShift({\n  \"shiftId\": 12,\n  \"employeeId\": \"emp-9912-guid\"\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Shifts/GetByEmployeeId/{employeeId}": {
@@ -2151,7 +3037,20 @@
                     "$ref": "#/components/schemas/DTO.ShiftDTOs.ShiftDTO"
                   }
                 },
-                "example": [{"id":101,"startTime":"08:00","endTime":"16:00","employeeId":"emp-7721-v4"},{"id":102,"startTime":"22:00","endTime":"06:00","employeeId":"emp-7721-v4"}]
+                "example": [
+                  {
+                    "id": 101,
+                    "startTime": "08:00",
+                    "endTime": "16:00",
+                    "employeeId": "emp-7721-v4"
+                  },
+                  {
+                    "id": 102,
+                    "startTime": "22:00",
+                    "endTime": "06:00",
+                    "employeeId": "emp-7721-v4"
+                  }
+                ]
               }
             }
           },
@@ -2181,12 +3080,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Shifts/GetByEmployeeId/{employeeId}\ninterface ShiftDTO {\n  /** The unique database identifier for the master shift record. */\n  id?: number;\n  /** Shift commencement time. Standardized in 24-hour format (H:mm) without date components. */\n  startTime?: string | null;\n  /** Shift conclusion time. Standardized in 24-hour format (H:mm). If less than StartTime, the shift is logically treated as an overnight operation. */\n  endTime?: string | null;\n  /** The unique Identity GUID of the employee assigned to this shift. Maps to the AspNetUsers table. */\n  employeeId?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getShiftsByEmployee(employeeId: string, token: string): Promise<ShiftDTO[]> {\n  const res = await fetch(`${BASE_URL}/Shifts/GetByEmployeeId/${employeeId}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as ShiftDTO[];\n}\n\n// Usage\nconst result = await getShiftsByEmployee('employeeId', '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Shifts/GetById/{id}": {
@@ -2216,7 +3125,24 @@
                 "schema": {
                   "$ref": "#/components/schemas/DTO.ShiftDTOs.ShiftDTO"
                 },
-                "example": {"id":15,"startTime":"22:00","endTime":"06:00","employeeId":"emp-7721-v4"}
+                "example": {
+                  "id": 15,
+                  "startTime": "22:00",
+                  "endTime": "06:00",
+                  "employeeId": "emp-7721-v4"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -2231,25 +3157,26 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
-              }
-            }
-          },
           "500": {
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Shifts/GetById/{id}\ninterface ShiftDTO {\n  /** The unique database identifier for the master shift record. */\n  id?: number;\n  /** Shift commencement time. Standardized in 24-hour format (H:mm) without date components. */\n  startTime?: string | null;\n  /** Shift conclusion time. Standardized in 24-hour format (H:mm). If less than StartTime, the shift is logically treated as an overnight operation. */\n  endTime?: string | null;\n  /** The unique Identity GUID of the employee assigned to this shift. Maps to the AspNetUsers table. */\n  employeeId?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getShiftDetails(id: number, token: string): Promise<ShiftDTO> {\n  const res = await fetch(`${BASE_URL}/Shifts/GetById/${id}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as ShiftDTO;\n}\n\n// Usage\nconst result = await getShiftDetails(1, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/OfficialVacations/Create": {
@@ -2266,7 +3193,10 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.OfficialVacationDTOs.CreateOfficialVacationDTO"
               },
-              "example": {"vacationName":"Revolution Day","vacationDay":"2026-07-23"}
+              "example": {
+                "vacationName": "Revolution Day",
+                "vacationDay": "2026-07-23"
+              }
             }
           }
         },
@@ -2275,8 +3205,16 @@
             "description": "Created",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"message":"Official vacation added successfully.","data":{"id":10,"vacationName":"Revolution Day","vacationDay":"2026/07/23"}}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "message": "Official vacation added successfully.",
+                  "data": {
+                    "id": 10,
+                    "vacationName": "Revolution Day",
+                    "vacationDay": "2026/07/23"
+                  }
+                }
               }
             }
           },
@@ -2284,8 +3222,11 @@
             "description": "Bad Request",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -2293,8 +3234,11 @@
             "description": "Unauthorized",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -2302,12 +3246,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /OfficialVacations/Create\ninterface CreateOfficialVacationDTO {\n  /** The descriptive name of the holiday. */\n  vacationName: string;\n  /** The date of the holiday. Supported format: YYYY-MM-DD. */\n  vacationDay: string;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function postOfficialVacation(body: CreateOfficialVacationDTO, token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/OfficialVacations/Create`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await postOfficialVacation({\n  \"vacationName\": \"Revolution Day\",\n  \"vacationDay\": \"2026-07-23\"\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/OfficialVacations/GetAll": {
@@ -2323,8 +3277,23 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"message":"Official vacations retrieved successfully.","data":[{"id":1,"vacationName":"New Year","vacationDay":"2026/01/01"},{"id":2,"vacationName":"Eid Al-Fitr","vacationDay":"2026/03/30"}]}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "message": "Official vacations retrieved successfully.",
+                  "data": [
+                    {
+                      "id": 1,
+                      "vacationName": "New Year",
+                      "vacationDay": "2026/01/01"
+                    },
+                    {
+                      "id": 2,
+                      "vacationName": "Eid Al-Fitr",
+                      "vacationDay": "2026/03/30"
+                    }
+                  ]
+                }
               }
             }
           },
@@ -2332,8 +3301,11 @@
             "description": "Unauthorized",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -2341,8 +3313,11 @@
             "description": "Not Found",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"No official vacations found in the database."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "No official vacations found in the database."
+                }
               }
             }
           },
@@ -2350,12 +3325,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /OfficialVacations/GetAll\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getAllVacations(token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/OfficialVacations/GetAll`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await getAllVacations('<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/OfficialVacations/GetById/{id}": {
@@ -2382,8 +3367,16 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"message":"Official vacation retrieved successfully.","data":{"id":10,"vacationName":"Revolution Day","vacationDay":"2026/07/23"}}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "message": "Official vacation retrieved successfully.",
+                  "data": {
+                    "id": 10,
+                    "vacationName": "Revolution Day",
+                    "vacationDay": "2026/07/23"
+                  }
+                }
               }
             }
           },
@@ -2391,8 +3384,11 @@
             "description": "Unauthorized",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -2400,8 +3396,11 @@
             "description": "Not Found",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"No official vacation found with ID 999."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "No official vacation found with ID 999."
+                }
               }
             }
           },
@@ -2409,12 +3408,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /OfficialVacations/GetById/{id}\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getVacationById(id: number, token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/OfficialVacations/GetById/${id}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await getVacationById(1, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/OfficialVacations/Edit": {
@@ -2431,7 +3440,11 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.OfficialVacationDTOs.OfficialVacationDTO"
               },
-              "example": {"id":1,"vacationName":"Labor Day (Updated)","vacationDay":"2026-05-01"}
+              "example": {
+                "id": 1,
+                "vacationName": "Labor Day (Updated)",
+                "vacationDay": "2026-05-01"
+              }
             }
           }
         },
@@ -2440,8 +3453,16 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"message":"Official vacation updated successfully.","data":{"id":1,"vacationName":"Eid Al-Adha (Updated)","vacationDay":"2026-06-16"}}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "message": "Official vacation updated successfully.",
+                  "data": {
+                    "id": 1,
+                    "vacationName": "Eid Al-Adha (Updated)",
+                    "vacationDay": "2026-06-16"
+                  }
+                }
               }
             }
           },
@@ -2449,8 +3470,11 @@
             "description": "Bad Request",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"Invalid vacation day format. Please provide a valid date (e.g., 'yyyy-MM-dd')."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "Invalid vacation day format. Please provide a valid date (e.g., 'yyyy-MM-dd')."
+                }
               }
             }
           },
@@ -2458,8 +3482,11 @@
             "description": "Not Found",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -2467,12 +3494,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// PUT /OfficialVacations/Edit\ninterface OfficialVacationDTO {\n  /** The unique database identifier for the vacation. */\n  id?: number;\n  /** The official name of the holiday. */\n  vacationName?: string | null;\n  /** The holiday date formatted as a string (yyyy/MM/dd). Internal logic parses this during updates. */\n  vacationDay?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function putOfficialVacation(body: OfficialVacationDTO, token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/OfficialVacations/Edit`, {\n    method: 'PUT',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await putOfficialVacation({\n  \"id\": 1,\n  \"vacationName\": \"Labor Day (Updated)\",\n  \"vacationDay\": \"2026-05-01\"\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/OfficialVacations/Delete/{id}": {
@@ -2502,8 +3539,11 @@
             "description": "Unauthorized",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -2511,8 +3551,11 @@
             "description": "Not Found",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"No official vacation found with ID 15."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "No official vacation found with ID 15."
+                }
               }
             }
           },
@@ -2520,12 +3563,23 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"An error occurred while deleting the official vacation.","error":"Vacation ID must be a positive integer."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "An error occurred while deleting the official vacation.",
+                  "error": "Vacation ID must be a positive integer."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// DELETE /OfficialVacations/Delete/{id}\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function terminateOfficialVacation(id: number, token: string): Promise<void> {\n  const res = await fetch(`${BASE_URL}/OfficialVacations/Delete/${id}`, {\n    method: 'DELETE',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n}\n\n// Usage\nawait terminateOfficialVacation(1, '<your-jwt>');"
+          }
+        ]
       }
     },
     "/OfficialVacations/official-vacations/check": {
@@ -2551,8 +3605,15 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"message":"Date 2026-03-20 is an official vacation.","data":{"date":"2026-03-20","isVacation":true}}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "message": "Date 2026-03-20 is an official vacation.",
+                  "data": {
+                    "date": "2026-03-20",
+                    "isVacation": true
+                  }
+                }
               }
             }
           },
@@ -2560,8 +3621,11 @@
             "description": "Unauthorized",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -2569,12 +3633,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /OfficialVacations/official-vacations/check\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function verifyHolidayStatus(date?: string, token: string): Promise<unknown> {\n  const query = new URLSearchParams();\n  if (date !== undefined) query.set('date', String(date));\n  const res = await fetch(`${BASE_URL}/OfficialVacations/official-vacations/check?${query}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await verifyHolidayStatus('<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Reports/MonthlyOvertimeReport": {
@@ -2590,8 +3664,22 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"data":[{"employeeId":"uuid-1","employeeName":"John Doe","totalHours":12.5},{"employeeId":"uuid-2","employeeName":"Jane Smith","totalHours":8}]}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "employeeId": "uuid-1",
+                      "employeeName": "John Doe",
+                      "totalHours": 12.5
+                    },
+                    {
+                      "employeeId": "uuid-2",
+                      "employeeName": "Jane Smith",
+                      "totalHours": 8
+                    }
+                  ]
+                }
               }
             }
           },
@@ -2599,8 +3687,11 @@
             "description": "Unauthorized",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -2608,12 +3699,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"An unexpected error occurred while retrieving the overtime report."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "An unexpected error occurred while retrieving the overtime report."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Reports/MonthlyOvertimeReport\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getMonthlyOvertime(token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/Reports/MonthlyOvertimeReport`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await getMonthlyOvertime('<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Reports/MonthlyLateReport": {
@@ -2629,8 +3730,22 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"data":[{"employeeId":"uuid-101","employeeName":"Maged Ali","totalHours":3.5},{"employeeId":"uuid-102","employeeName":"Sami Yusuf","totalHours":1.2}]}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "employeeId": "uuid-101",
+                      "employeeName": "Maged Ali",
+                      "totalHours": 3.5
+                    },
+                    {
+                      "employeeId": "uuid-102",
+                      "employeeName": "Sami Yusuf",
+                      "totalHours": 1.2
+                    }
+                  ]
+                }
               }
             }
           },
@@ -2638,8 +3753,11 @@
             "description": "Unauthorized",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -2647,12 +3765,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"An unexpected error occurred while retrieving the late report."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "An unexpected error occurred while retrieving the late report."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Reports/MonthlyLateReport\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getMonthlyLateness(token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/Reports/MonthlyLateReport`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await getMonthlyLateness('<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Reports/GetEmployeeAttendanceAndLeaveReport": {
@@ -2742,8 +3870,22 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"data":[{"employeeName":"Ahmed Ali","email":"ahmed.ali@company.com","date":"2026-03-19T00:00:00+02:00","timeOfAttend":"08:15 AM","timeOfLeave":"04:30 PM","branchName":"Cairo Main","numberOfOverTime":2,"numberOfLateHour":0}]}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "employeeName": "Ahmed Ali",
+                      "email": "ahmed.ali@company.com",
+                      "date": "2026-03-19T00:00:00+02:00",
+                      "timeOfAttend": "08:15 AM",
+                      "timeOfLeave": "04:30 PM",
+                      "branchName": "Cairo Main",
+                      "numberOfOverTime": 2,
+                      "numberOfLateHour": 0
+                    }
+                  ]
+                }
               }
             }
           },
@@ -2751,8 +3893,15 @@
             "description": "Bad Request",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"Invalid pagination data provided.","errors":["PageSize must be greater than zero.","PageNumber must be greater than zero."]}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "Invalid pagination data provided.",
+                  "errors": [
+                    "PageSize must be greater than zero.",
+                    "PageNumber must be greater than zero."
+                  ]
+                }
               }
             }
           },
@@ -2760,8 +3909,11 @@
             "description": "Unauthorized",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -2769,12 +3921,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Reports/GetEmployeeAttendanceAndLeaveReport\ninterface ReportType {\n\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getDetailedDailyAttendance(EmployeeId?: string, PageNumber?: number, PageSize?: number, ReportType?: ReportType, DayDate?: string, FromDate?: string, ToDate?: string, Month?: number, token: string): Promise<unknown> {\n  const query = new URLSearchParams();\n  if (EmployeeId !== undefined) query.set('EmployeeId', String(EmployeeId));\n  if (PageNumber !== undefined) query.set('PageNumber', String(PageNumber));\n  if (PageSize !== undefined) query.set('PageSize', String(PageSize));\n  if (ReportType !== undefined) query.set('ReportType', String(ReportType));\n  if (DayDate !== undefined) query.set('DayDate', String(DayDate));\n  if (FromDate !== undefined) query.set('FromDate', String(FromDate));\n  if (ToDate !== undefined) query.set('ToDate', String(ToDate));\n  if (Month !== undefined) query.set('Month', String(Month));\n  const res = await fetch(`${BASE_URL}/Reports/GetEmployeeAttendanceAndLeaveReport?${query}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await getDetailedDailyAttendance('<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Reports/AttendanceReport": {
@@ -2836,8 +3998,22 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"data":[{"employeeId":"emp-v4-99","name":"Maged Ali","email":"maged@company.com","numberOfMonthlyWorkingHours":180.5,"numberOfLateHours":1,"numberOfAbsentDays":0,"numberOfVacationDays":2,"numberOfOverTime":5.5}]}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "employeeId": "emp-v4-99",
+                      "name": "Maged Ali",
+                      "email": "maged@company.com",
+                      "numberOfMonthlyWorkingHours": 180.5,
+                      "numberOfLateHours": 1,
+                      "numberOfAbsentDays": 0,
+                      "numberOfVacationDays": 2,
+                      "numberOfOverTime": 5.5
+                    }
+                  ]
+                }
               }
             }
           },
@@ -2845,8 +4021,12 @@
             "description": "Bad Request",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"An error occurred while retrieving the attendance report.","error":"Page number and page size must be greater than zero."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "An error occurred while retrieving the attendance report.",
+                  "error": "Page number and page size must be greater than zero."
+                }
               }
             }
           },
@@ -2854,12 +4034,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Reports/AttendanceReport\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getMonthlySummaryReport(PageNumber?: number, PageSize?: number, Year?: number, Month?: number, token: string): Promise<unknown> {\n  const query = new URLSearchParams();\n  if (PageNumber !== undefined) query.set('PageNumber', String(PageNumber));\n  if (PageSize !== undefined) query.set('PageSize', String(PageSize));\n  if (Year !== undefined) query.set('Year', String(Year));\n  if (Month !== undefined) query.set('Month', String(Month));\n  const res = await fetch(`${BASE_URL}/Reports/AttendanceReport?${query}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await getMonthlySummaryReport('<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Reports/AbsenceReport": {
@@ -2949,8 +4139,26 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"data":[{"employeeName":"Maged Ali","email":"maged@company.com","data":[{"hours":8,"date":"2026-03-01"},{"hours":4,"date":"2026-03-15"}]}]}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "employeeName": "Maged Ali",
+                      "email": "maged@company.com",
+                      "data": [
+                        {
+                          "hours": 8,
+                          "date": "2026-03-01"
+                        },
+                        {
+                          "hours": 4,
+                          "date": "2026-03-15"
+                        }
+                      ]
+                    }
+                  ]
+                }
               }
             }
           },
@@ -2958,8 +4166,11 @@
             "description": "Bad Request",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -2967,12 +4178,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Reports/AbsenceReport\ninterface ReportType {\n\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getEmployeeAbsenceLogs(EmployeeId?: string, PageNumber?: number, PageSize?: number, ReportType?: ReportType, DayDate?: string, FromDate?: string, ToDate?: string, Month?: number, token: string): Promise<unknown> {\n  const query = new URLSearchParams();\n  if (EmployeeId !== undefined) query.set('EmployeeId', String(EmployeeId));\n  if (PageNumber !== undefined) query.set('PageNumber', String(PageNumber));\n  if (PageSize !== undefined) query.set('PageSize', String(PageSize));\n  if (ReportType !== undefined) query.set('ReportType', String(ReportType));\n  if (DayDate !== undefined) query.set('DayDate', String(DayDate));\n  if (FromDate !== undefined) query.set('FromDate', String(FromDate));\n  if (ToDate !== undefined) query.set('ToDate', String(ToDate));\n  if (Month !== undefined) query.set('Month', String(Month));\n  const res = await fetch(`${BASE_URL}/Reports/AbsenceReport?${query}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await getEmployeeAbsenceLogs('<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Reports/AbsenceSummaryReport": {
@@ -3034,8 +4255,21 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":true,"data":[{"employeeId":"user-v4-7721","employeeName":"Ahmed Mohamed","totalHours":16,"otherData":{"hours":8,"date":"2026-03-05"}}]}
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "employeeId": "user-v4-7721",
+                      "employeeName": "Ahmed Mohamed",
+                      "totalHours": 16,
+                      "otherData": {
+                        "hours": 8,
+                        "date": "2026-03-05"
+                      }
+                    }
+                  ]
+                }
               }
             }
           },
@@ -3043,8 +4277,11 @@
             "description": "Bad Request",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           },
@@ -3052,12 +4289,22 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"success":false,"message":"You must record attendance for the shift starting at 08:00 before requesting a leave."}
+                "schema": {},
+                "example": {
+                  "success": false,
+                  "message": "You must record attendance for the shift starting at 08:00 before requesting a leave."
+                }
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Reports/AbsenceSummaryReport\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getAbsenceSummary(PageNumber?: number, PageSize?: number, Year?: number, Month?: number, token: string): Promise<unknown> {\n  const query = new URLSearchParams();\n  if (PageNumber !== undefined) query.set('PageNumber', String(PageNumber));\n  if (PageSize !== undefined) query.set('PageSize', String(PageSize));\n  if (Year !== undefined) query.set('Year', String(Year));\n  if (Month !== undefined) query.set('Month', String(Month));\n  const res = await fetch(`${BASE_URL}/Reports/AbsenceSummaryReport?${query}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await getAbsenceSummary('<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/GeneralSettings/AddGeneralSetting": {
@@ -3074,7 +4321,11 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.GeneralSettingsDTOs.AddGeneralSettingDTO"
               },
-              "example": {"numberOfVacationsInYear":21,"rateOfExtraAndLateHour":1.5,"numberOfDayWorkingHours":8}
+              "example": {
+                "numberOfVacationsInYear": 21,
+                "rateOfExtraAndLateHour": 1.5,
+                "numberOfDayWorkingHours": 8
+              }
             }
           }
         },
@@ -3086,7 +4337,11 @@
                 "schema": {
                   "$ref": "#/components/schemas/DTO.GeneralSettingsDTOs.AddGeneralSettingDTO"
                 },
-                "example": {"numberOfVacationsInYear":21,"rateOfExtraAndLateHour":1.5,"numberOfDayWorkingHours":8}
+                "example": {
+                  "numberOfVacationsInYear": 21,
+                  "rateOfExtraAndLateHour": 1.5,
+                  "numberOfDayWorkingHours": 8
+                }
               }
             }
           },
@@ -3112,7 +4367,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /GeneralSettings/AddGeneralSetting\ninterface AddGeneralSettingDTO {\n  /** Total annual vacation balance granted to employees. */\n  numberOfVacationsInYear?: number;\n  /** Multiplier rate for calculating Overtime and Late deductions. */\n  rateOfExtraAndLateHour?: number;\n  /** The standard number of required working hours per day. */\n  numberOfDayWorkingHours?: number;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function postGeneralSettings(body: AddGeneralSettingDTO, token: string): Promise<AddGeneralSettingDTO> {\n  const res = await fetch(`${BASE_URL}/GeneralSettings/AddGeneralSetting`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as AddGeneralSettingDTO;\n}\n\n// Usage\nconst result = await postGeneralSettings({\n  \"numberOfVacationsInYear\": 21,\n  \"rateOfExtraAndLateHour\": 1.5,\n  \"numberOfDayWorkingHours\": 8\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/GeneralSettings/GetGeneralSetting": {
@@ -3131,7 +4393,11 @@
                 "schema": {
                   "$ref": "#/components/schemas/DTO.GeneralSettingsDTOs.AddGeneralSettingDTO"
                 },
-                "example": {"numberOfVacationsInYear":21,"rateOfExtraAndLateHour":1.5,"numberOfDayWorkingHours":8}
+                "example": {
+                  "numberOfVacationsInYear": 21,
+                  "rateOfExtraAndLateHour": 1.5,
+                  "numberOfDayWorkingHours": 8
+                }
               }
             }
           },
@@ -3168,7 +4434,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /GeneralSettings/GetGeneralSetting\ninterface AddGeneralSettingDTO {\n  /** Total annual vacation balance granted to employees. */\n  numberOfVacationsInYear?: number;\n  /** Multiplier rate for calculating Overtime and Late deductions. */\n  rateOfExtraAndLateHour?: number;\n  /** The standard number of required working hours per day. */\n  numberOfDayWorkingHours?: number;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getSystemPolicies(token: string): Promise<AddGeneralSettingDTO> {\n  const res = await fetch(`${BASE_URL}/GeneralSettings/GetGeneralSetting`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as AddGeneralSettingDTO;\n}\n\n// Usage\nconst result = await getSystemPolicies('<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/GeneralSettings/UpdateGeneralSetting": {
@@ -3185,7 +4458,11 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.GeneralSettingsDTOs.AddGeneralSettingDTO"
               },
-              "example": {"numberOfVacationsInYear":21,"rateOfExtraAndLateHour":1.5,"numberOfDayWorkingHours":8}
+              "example": {
+                "numberOfVacationsInYear": 21,
+                "rateOfExtraAndLateHour": 1.5,
+                "numberOfDayWorkingHours": 8
+              }
             }
           }
         },
@@ -3194,8 +4471,10 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { },
-                "example": {"message":"General settings updated successfully."}
+                "schema": {},
+                "example": {
+                  "message": "General settings updated successfully."
+                }
               }
             }
           },
@@ -3232,7 +4511,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// PUT /GeneralSettings/UpdateGeneralSetting\ninterface AddGeneralSettingDTO {\n  /** Total annual vacation balance granted to employees. */\n  numberOfVacationsInYear?: number;\n  /** Multiplier rate for calculating Overtime and Late deductions. */\n  rateOfExtraAndLateHour?: number;\n  /** The standard number of required working hours per day. */\n  numberOfDayWorkingHours?: number;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function putGeneralPolicies(body: AddGeneralSettingDTO, token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/GeneralSettings/UpdateGeneralSetting`, {\n    method: 'PUT',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await putGeneralPolicies({\n  \"numberOfVacationsInYear\": 21,\n  \"rateOfExtraAndLateHour\": 1.5,\n  \"numberOfDayWorkingHours\": 8\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Notifications/add": {
@@ -3249,7 +4535,15 @@
               "schema": {
                 "$ref": "#/components/schemas/DTO.NotificationDTOs.AddNotificationDTO"
               },
-              "example": {"employeeId":"uuid-7721-ahmed","title":null,"name":"Ahmed Ali","startTime":"09:00 AM","endTime":"05:00 PM","message":"Your attendance record is missing an exit timestamp.","shiftId":12}
+              "example": {
+                "employeeId": "uuid-7721-ahmed",
+                "title": null,
+                "name": "Ahmed Ali",
+                "startTime": "09:00 AM",
+                "endTime": "05:00 PM",
+                "message": "Your attendance record is missing an exit timestamp.",
+                "shiftId": 12
+              }
             }
           }
         },
@@ -3276,7 +4570,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /Notifications/add\ninterface AddNotificationDTO {\n  /** The unique Identity GUID of the target employee. */\n  employeeId: string;\n  /** General title for the notification. (Note: Service overrides this for Forget Leave alerts). */\n  title?: string | null;\n  /** Employee's full name for display purposes. */\n  name?: string | null;\n  /** The recorded or expected start time of the shift. */\n  startTime?: string | null;\n  /** The recorded or expected end time of the shift. */\n  endTime?: string | null;\n  /** Detailed message explaining the alert. */\n  message?: string | null;\n  /** Reference ID of the linked shift. */\n  shiftId?: number;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function postNotification(body: AddNotificationDTO, token: string): Promise<string> {\n  const res = await fetch(`${BASE_URL}/Notifications/add`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as string;\n}\n\n// Usage\nconst result = await postNotification({\n  \"employeeId\": \"uuid-7721-ahmed\",\n  \"title\": null,\n  \"name\": \"Ahmed Ali\",\n  \"startTime\": \"09:00 AM\",\n  \"endTime\": \"05:00 PM\",\n  \"message\": \"Your attendance record is missing an exit timestamp.\",\n  \"shiftId\": 12\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Notifications/get": {
@@ -3298,7 +4599,19 @@
                     "$ref": "#/components/schemas/DTO.NotificationDTOs.NotificationDTO"
                   }
                 },
-                "example": [{"id":1,"title":"Forget Leave Notification","createdAt":"2026-03-19T10:01:35.4731395+02:00","name":"Ahmed Ali","startTime":"08:00 AM","endTime":"04:00 PM","message":"Missing exit timestamp for today's shift.","employeeId":"uuid-1","shiftId":5}]
+                "example": [
+                  {
+                    "id": 1,
+                    "title": "Forget Leave Notification",
+                    "createdAt": "2026-03-19T10:01:35.4731395+02:00",
+                    "name": "Ahmed Ali",
+                    "startTime": "08:00 AM",
+                    "endTime": "04:00 PM",
+                    "message": "Missing exit timestamp for today's shift.",
+                    "employeeId": "uuid-1",
+                    "shiftId": 5
+                  }
+                ]
               }
             }
           },
@@ -3324,7 +4637,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Notifications/get\ninterface NotificationDTO {\n  id?: number | null;\n  title?: string | null;\n  createdAt?: string;\n  name?: string | null;\n  startTime?: string | null;\n  endTime?: string | null;\n  message?: string | null;\n  employeeId?: string | null;\n  shiftId?: number;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getAllNotifications(token: string): Promise<NotificationDTO[]> {\n  const res = await fetch(`${BASE_URL}/Notifications/get`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as NotificationDTO[];\n}\n\n// Usage\nconst result = await getAllNotifications('<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Notifications/delete/{id}": {
@@ -3391,7 +4711,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// DELETE /Notifications/delete/{id}\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function deleteSystemNotification(id: number, token: string): Promise<string> {\n  const res = await fetch(`${BASE_URL}/Notifications/delete/${id}`, {\n    method: 'DELETE',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as string;\n}\n\n// Usage\nconst result = await deleteSystemNotification(1, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     }
   },
@@ -4502,7 +5829,7 @@
   },
   "security": [
     {
-      "Bearer": [ ]
+      "Bearer": []
     }
   ],
   "tags": [
