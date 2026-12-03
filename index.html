@@ -7,9 +7,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body { margin: 0; padding: 0; }
+        :root { --scalar-custom-header-height: 49px; }
         .branding-header {
             background-color: #ffffff;
-            padding: 12px 30px;
+            box-sizing: border-box;
+            height: 49px;
+            padding: 0 30px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -27,6 +30,16 @@
             letter-spacing: 1.5px;
             font-weight: 700;
         }
+        .header-right { display: flex; align-items: center; gap: 12px; }
+        .spec-select {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8rem;
+            padding: 5px 8px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            color: #0f172a;
+            background: #ffffff;
+        }
         .status-badge {
             background: #f0f9ff;
             color: #0284c7;
@@ -43,15 +56,14 @@
 
     <header class="branding-header">
         <h1 id="dynamic-header">
-            <span id="part1"></span> 
+            <span id="part1"></span>
             <span id="part2" style="color: #0ea5e9; font-weight: 400;"></span>
         </h1>
-        <div class="status-badge">v1.0.0 - STABLE</div>
+        <div class="header-right">
+            <select id="spec-select" class="spec-select" aria-label="Choose an API"></select>
+            <div class="status-badge">v1.0.0 - STABLE</div>
+        </div>
     </header>
-
-    <div id="redoc-container"></div>
-
-    <script src="https://cdn.redoc.ly/redoc/v2.1.5/bundles/redoc.standalone.js"></script>
 
     <script>
         // ==== YOUR APIS: when you add a new json file to specs/, add one line here ====
@@ -63,65 +75,37 @@
             { file: 'specs/ShippingManagementSystem.json', n1: 'Shipping',   n2: 'MANAGEMENT' },
         ];
 
+        // Same query parameters as before: ?spec=specs/X.json&n1=...&n2=...
+        // With no spec parameter the ERD Pro API is shown.
         const urlParams = new URLSearchParams(window.location.search);
-        const specFile = urlParams.get('spec');
-        const name1 = urlParams.get('n1') || 'API';
-        const name2 = urlParams.get('n2') || 'REFERENCE';
+        const specFile = urlParams.get('spec') || 'specs/ERDPro.json';
+        const known = SPECS.find(function (s) { return s.file === specFile; });
+        const name1 = urlParams.get('n1') || (known ? known.n1 : 'API');
+        const name2 = urlParams.get('n2') || (known ? known.n2 : 'REFERENCE');
 
-        if (!specFile) {
-            document.getElementById('part1').innerText = 'API';
-            document.getElementById('part2').innerText = 'DOCUMENTATION';
-            document.title = 'API Documentation';
+        document.getElementById('part1').innerText = name1;
+        document.getElementById('part2').innerText = name2;
+        document.title = name1 + ' ' + name2;
 
-            const container = document.getElementById('redoc-container');
-            container.style.cssText = 'max-width:640px;margin:48px auto;padding:0 24px;font-family:Inter,sans-serif;';
-            container.innerHTML =
-                '<h2 style="color:#0f172a;font-size:1.3rem;margin:0 0 6px;">Choose a documentation</h2>' +
-                '<p style="color:#64748b;font-size:0.9rem;margin:0 0 20px;">Select an API to view its full reference.</p>' +
-                SPECS.map(function (s) {
-                    const href = '?spec=' + s.file + '&n1=' + encodeURIComponent(s.n1) + '&n2=' + encodeURIComponent(s.n2);
-                    return '<a href="' + href + '" style="display:flex;justify-content:space-between;align-items:center;' +
-                           'padding:14px 18px;margin-bottom:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;' +
-                           'text-decoration:none;color:#0f172a;font-weight:600;">' +
-                           '<span>' + s.n1 + ' <span style="color:#0ea5e9;font-weight:400;">' + s.n2 + '</span></span>' +
-                           '<span style="color:#94a3b8;font-size:0.8rem;font-weight:400;">' + s.file + '</span></a>';
-                }).join('');
-        } else {
-            document.getElementById('part1').innerText = name1;
-            document.getElementById('part2').innerText = name2;
-            document.title = name1 + " " + name2;
+        const select = document.getElementById('spec-select');
+        SPECS.forEach(function (s) {
+            const o = document.createElement('option');
+            o.value = '?spec=' + s.file + '&n1=' + encodeURIComponent(s.n1) + '&n2=' + encodeURIComponent(s.n2);
+            o.textContent = s.n1 + ' ' + s.n2;
+            if (s.file === specFile) o.selected = true;
+            select.appendChild(o);
+        });
+        select.addEventListener('change', function () { window.location.search = select.value; });
 
-            Redoc.init(specFile, {
-                scrollYOffset: 65,
-                hideDownloadButton: true,
-                theme: {
-                    colors: {
-                        primary: { main: '#0ea5e9' },
-                        text: { primary: '#1e293b' }
-                    },
-                    sidebar: {
-                        backgroundColor: '#f1f5f9', 
-                        textColor: '#64748b',
-                        activeTextColor: '#0ea5e9',
-                        width: '260px',
-                        borderRight: '1px solid #e2e8f0'
-                    },
-                    rightPanel: {
-                        backgroundColor: '#1e293b', 
-                        width: '40%' ,
-                    },
-                    typography: {
-                        fontSize: '15px',
-                        fontFamily: '"Inter", sans-serif',
-                        headings: { fontWeight: '600' }
-                    }
-                },
-                expandSingleSchemaField: true,
-                requiredPropsFirst: true,
-                pathInMiddlePanel: true,
-                cors: true
-            }, document.getElementById('redoc-container'));
-        }
+        const ref = document.createElement('script');
+        ref.id = 'api-reference';
+        ref.setAttribute('data-url', specFile);
+        ref.setAttribute('data-configuration', JSON.stringify({ theme: 'default' }));
+        document.body.appendChild(ref);
+
+        const lib = document.createElement('script');
+        lib.src = 'https://cdn.jsdelivr.net/npm/@scalar/api-reference';
+        document.body.appendChild(lib);
     </script>
 </body>
 </html>
