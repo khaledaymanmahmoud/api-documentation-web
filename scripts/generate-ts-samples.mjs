@@ -1,21 +1,26 @@
 #!/usr/bin/env node
-// Adds a TypeScript x-codeSamples entry to every operation in an OpenAPI JSON file.
-// Usage: node scripts/generate-ts-samples.mjs [path/to/openapi.json]
-// Default file: specs/ERDPro.json. The file is rewritten in place.
+// Adds a TypeScript (fetch) x-codeSamples entry to every operation in the OpenAPI specs.
+// Usage: node scripts/generate-ts-samples.mjs [spec.json ...]
+// With no arguments it processes every .json file in specs/. Files are rewritten in place.
 // No dependencies, Node 18+. Safe to re-run: it replaces its own entry and keeps others.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join, dirname } from 'node:path';
 
-const file = process.argv[2] ?? 'specs/ERDPro.json';
-const spec = JSON.parse(readFileSync(file, 'utf8'));
-const schemas = spec.components?.schemas ?? {};
-const baseUrl = (spec.servers?.[0]?.url ?? 'https://example.com').replace(/\/$/, '');
+const specsDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'specs');
+const files = process.argv.length > 2
+  ? process.argv.slice(2)
+  : readdirSync(specsDir).filter((f) => f.endsWith('.json')).sort().map((f) => join(specsDir, f));
 
-// Path prefixes that are public even though the spec has a global Bearer requirement.
+// Operations that need no token even though the spec has a global Bearer requirement:
+// an explicit empty security list, the ERD Pro public prefixes, or a sign-in style path.
 const PUBLIC_PREFIXES = ['/api/Accounts/', '/api/Schema/'];
+const PUBLIC_WORDS = /(login|register|signup|sign-up|forgot|forget|reset-?password|refresh-?token|verify-?email|confirm-?email)/i;
 const HTTP_METHODS = ['get', 'post', 'put', 'patch', 'delete'];
 const LABEL = 'TypeScript (fetch)';
 
 const typeName = (ref) => ref.split('/').pop().split('.').pop();
+let spec, schemas, baseUrl;
 const isIdent = (k) => /^[A-Za-z_$][\w$]*$/.test(k);
 
 function tsType(schema, used) {
@@ -87,7 +92,10 @@ function firstExample(content) {
 function buildSample(path, method, op) {
   const used = new Set();
   const fn = functionName(method, path, op.operationId);
-  const isPublic = PUBLIC_PREFIXES.some((p) => path.startsWith(p));
+  const isPublic =
+    (Array.isArray(op.security) && op.security.length === 0) ||
+    PUBLIC_PREFIXES.some((p) => path.startsWith(p)) ||
+    PUBLIC_WORDS.test(path);
   const secured = !isPublic && ((op.security ?? spec.security ?? []).length > 0);
 
   const pathParams = (op.parameters ?? []).filter((p) => p.in === 'path');
@@ -157,17 +165,21 @@ function buildSample(path, method, op) {
   return { lang: 'typescript', label: LABEL, source };
 }
 
-let count = 0;
-for (const [path, item] of Object.entries(spec.paths ?? {})) {
-  for (const method of HTTP_METHODS) {
-    const op = item[method];
-    if (!op) continue;
-    const sample = buildSample(path, method, op);
-    const others = (op['x-codeSamples'] ?? []).filter((s) => s.label !== LABEL);
-    op['x-codeSamples'] = [...others, sample];
-    count++;
+for (const file of files) {
+  spec = JSON.parse(readFileSync(file, 'utf8'));
+  schemas = spec.components?.schemas ?? {};
+  baseUrl = (spec.servers?.[0]?.url ?? 'https://YOUR-API-HOST').replace(/\/$/, '');
+  let count = 0;
+  for (const [path, item] of Object.entries(spec.paths ?? {})) {
+    for (const method of HTTP_METHODS) {
+      const op = item[method];
+      if (!op) continue;
+      const sample = buildSample(path, method, op);
+      const others = (op['x-codeSamples'] ?? []).filter((s) => s.label !== LABEL);
+      op['x-codeSamples'] = [...others, sample];
+      count++;
+    }
   }
+  writeFileSync(file, JSON.stringify(spec, null, 2) + '\n');
+  console.log(`Added TypeScript samples to ${count} operations in ${file}`);
 }
-
-writeFileSync(file, JSON.stringify(spec, null, 2) + '\n');
-console.log(`Added TypeScript samples to ${count} operations in ${file}`);
