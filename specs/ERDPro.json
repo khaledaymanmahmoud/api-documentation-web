@@ -5,7 +5,7 @@
     "description": "### 🌐 Overview\n**ERD Pro** is a high-performance database design platform that bridges the gap between raw code and visual architecture. It empowers developers to visualize, design, and manage complex database schemas through an AI-driven interface.\n\n#### 🚀 Core System Architecture\n* **AI Schema Parser**: Powered by **Groq (gpt-oss-120b)**, the engine deconstructs C# entities and SQL DDL into structured JSON schemas with intelligent, non-overlapping visual coordinates.\n* **Bidirectional Transformation**: Seamlessly transform visual diagrams back into production-ready **SQL Scripts** or **EF Core Entities**.\n* **Schema Persistence**: A robust storage layer for complex ERD JSON objects, ensuring design integrity and stateless session management.\n* **RESTful Integrity**: Implements standard HTTP patterns with strict ownership validation and atomic database transactions.\n\n#### 🔑 Security & Identity\nThe API is secured via **JWT Bearer Authentication**. All project-related operations are sandboxed to the authenticated user's identity, ensuring that design schemas remain private and secure.",
     "contact": {
       "name": "Khaled Ayman",
-      "url": "https://github.com/khaledaymn",
+      "url": "https://github.com/khaledaymanmahmoud",
       "email": "khaled654ayman0@gmail.com"
     },
     "version": "v1"
@@ -22,7 +22,7 @@
           "1. Identity & Security"
         ],
         "summary": "Create a new user account",
-        "description": "### 🚀 Account Onboarding\n\nThis endpoint allows new users to join the ERD Pro platform. Upon successful registration, the system automatically logs the user in and generates a secure JWT session.\n\n#### **🔒 Security Details:**\n| Claim | Description | Value Example |\n| :--- | :--- | :--- |\n| `nameid` | Unique System User ID | `GUID` |\n| `email` | Registered Email | `user@example.com` |\n| `role` | Default Access Role | `User` |\n\n> **Note:** The password must meet security complexity: at least 8 characters, numbers, and special symbols.",
+        "description": "### 🚀 Account Onboarding\n\nThis endpoint allows new users to join the ERD Pro platform. Upon successful registration, the system automatically logs the user in and generates a secure JWT session.\n\n#### **🔒 Security Details:**\n| Claim | Description | Value Example |\n| :--- | :--- | :--- |\n| `nameid` | Unique System User ID | `GUID` |\n| `email` | Registered Email | `user@example.com` |\n| `role` | Default Access Role | `User` |\n\n> **Note:** The password must be at least 6 characters and include a digit and a lowercase letter.",
         "operationId": "PostRegister",
         "requestBody": {
           "content": {
@@ -167,14 +167,7 @@
               }
             }
           }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "typescript",
-            "label": "TypeScript (fetch)",
-            "source": "// POST /api/Accounts/register\ninterface RegisterDTO {\n  /** The full legal name of the user. */\n  fullName: string;\n  /** A unique email address that will be used for login and notifications. */\n  email: string;\n  /** A secure password. Must meet Identity complexity requirements. */\n  password: string;\n}\n\ninterface UserDataDTO {\n  /** A descriptive message indicating the result of the operation. */\n  message?: string | null;\n  /** The confirmed full name of the registered user. */\n  fullName?: string | null;\n  /** The registered email address associated with the account. */\n  email?: string | null;\n  /** The JWT Access Token granted to the user for authorized requests. */\n  token?: string | null;\n}\n\nconst BASE_URL = 'https://erdpro.runasp.net';\n\nasync function postRegister(body: RegisterDTO): Promise<UserDataDTO> {\n  const res = await fetch(`${BASE_URL}/api/Accounts/register`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as UserDataDTO;\n}\n\n// Usage\nconst result = await postRegister({\n  \"fullName\": \"Ahmed Mohamed\",\n  \"email\": \"ahmed.dev@example.com\",\n  \"password\": \"P@ssw0rd123!\"\n});\nconsole.log(result);"
-          }
-        ]
+        }
       }
     },
     "/api/Accounts/login": {
@@ -183,7 +176,7 @@
           "1. Identity & Security"
         ],
         "summary": "Authenticate user and get token",
-        "description": "### 🔑 Secure Authentication\n\nExchange user credentials for a secure JWT access token. This token must be included in the `Authorization` header for all protected API calls.\n\n#### **Session Lifecycle:**\n* **Validity**: 7 Days (Default).\n* **Type**: Bearer Token.\n\n> **Security Note:** Never share your JWT token. If compromised, contact system admin immediately.",
+        "description": "### 🔑 Secure Authentication\n\nExchange user credentials for a secure JWT access token. This token must be included in the `Authorization` header for all protected API calls.\n\n#### **Session Lifecycle:**\n* **Validity**: 30 Days (Default).\n* **Type**: Bearer Token.\n\n> **Security Note:** Never share your JWT token. If compromised, contact system admin immediately.",
         "operationId": "PostLogin",
         "requestBody": {
           "content": {
@@ -325,14 +318,7 @@
               }
             }
           }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "typescript",
-            "label": "TypeScript (fetch)",
-            "source": "// POST /api/Accounts/login\ninterface LoginDTO {\n  /** The registered email address. */\n  email: string;\n  /** The secure password associated with the account. */\n  password: string;\n}\n\ninterface UserDataDTO {\n  /** A descriptive message indicating the result of the operation. */\n  message?: string | null;\n  /** The confirmed full name of the registered user. */\n  fullName?: string | null;\n  /** The registered email address associated with the account. */\n  email?: string | null;\n  /** The JWT Access Token granted to the user for authorized requests. */\n  token?: string | null;\n}\n\nconst BASE_URL = 'https://erdpro.runasp.net';\n\nasync function postLogin(body: LoginDTO): Promise<UserDataDTO> {\n  const res = await fetch(`${BASE_URL}/api/Accounts/login`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as UserDataDTO;\n}\n\n// Usage\nconst result = await postLogin({\n  \"email\": \"ahmed.dev@example.com\",\n  \"password\": \"P@ssw0rd123!\"\n});\nconsole.log(result);"
-          }
-        ]
+        }
       }
     },
     "/api/Projects": {
@@ -358,12 +344,12 @@
                   {
                     "id": 1,
                     "name": "Social Media App",
-                    "createdAt": "2026-11-28T15:31:36.2757654Z"
+                    "createdAt": "2026-11-28T21:24:02.4930377Z"
                   },
                   {
                     "id": 2,
                     "name": "Hospital Management",
-                    "createdAt": "2026-12-01T15:31:36.2757821Z"
+                    "createdAt": "2026-12-01T21:24:02.4930642Z"
                   }
                 ]
               },
@@ -378,12 +364,12 @@
                   {
                     "id": 1,
                     "name": "Social Media App",
-                    "createdAt": "2026-11-28T15:31:36.2757654Z"
+                    "createdAt": "2026-11-28T21:24:02.4930377Z"
                   },
                   {
                     "id": 2,
                     "name": "Hospital Management",
-                    "createdAt": "2026-12-01T15:31:36.2757821Z"
+                    "createdAt": "2026-12-01T21:24:02.4930642Z"
                   }
                 ]
               },
@@ -398,12 +384,12 @@
                   {
                     "id": 1,
                     "name": "Social Media App",
-                    "createdAt": "2026-11-28T15:31:36.2757654Z"
+                    "createdAt": "2026-11-28T21:24:02.4930377Z"
                   },
                   {
                     "id": 2,
                     "name": "Hospital Management",
-                    "createdAt": "2026-12-01T15:31:36.2757821Z"
+                    "createdAt": "2026-12-01T21:24:02.4930642Z"
                   }
                 ]
               }
@@ -450,14 +436,7 @@
               }
             }
           }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "typescript",
-            "label": "TypeScript (fetch)",
-            "source": "// GET /api/Projects\ninterface ProjectSummaryDTO {\n  /** The unique database identifier for the project. */\n  id?: number;\n  /** The user-defined name of the ERD project. */\n  name?: string | null;\n  /** The date and time when the project was first created (UTC). */\n  createdAt?: string;\n}\n\nconst BASE_URL = 'https://erdpro.runasp.net';\n\nasync function getAllProjects(token: string): Promise<ProjectSummaryDTO[]> {\n  const res = await fetch(`${BASE_URL}/api/Projects`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as ProjectSummaryDTO[];\n}\n\n// Usage\nconst result = await getAllProjects('<your-jwt>');\nconsole.log(result);"
-          }
-        ]
+        }
       },
       "post": {
         "tags": [
@@ -577,14 +556,7 @@
               }
             }
           }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "typescript",
-            "label": "TypeScript (fetch)",
-            "source": "// POST /api/Projects\ninterface CreateProjectRequest {\n  /** The name of your new ERD project. */\n  name: string;\n  /** The initial ERD structure in JSON format. If left empty, an empty canvas will be initialized. */\n  contentJson?: string | null;\n}\n\ninterface Project {\n  /** The unique identifier for the project. */\n  id?: number;\n  /** The name of the database schema. */\n  name?: string | null;\n  /** The core ERD data stored as a stringified JSON. Contains tables, columns, positions, and relationships. */\n  contentJson?: string | null;\n  /** Timestamp of when the project was created. */\n  createdAt?: string;\n}\n\nconst BASE_URL = 'https://erdpro.runasp.net';\n\nasync function postCreateProject(body: CreateProjectRequest, token: string): Promise<Project> {\n  const res = await fetch(`${BASE_URL}/api/Projects`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as Project;\n}\n\n// Usage\nconst result = await postCreateProject({\n  \"name\": \"Social Media Database\",\n  \"contentJson\": \"{\\\"tables\\\": [{\\\"id\\\":\\\"init-1\\\",\\\"name\\\":\\\"Users\\\",\\\"columns\\\":[]}]}\"\n}, '<your-jwt>');\nconsole.log(result);"
-          }
-        ]
+        }
       },
       "put": {
         "tags": [
@@ -692,14 +664,7 @@
               }
             }
           }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "typescript",
-            "label": "TypeScript (fetch)",
-            "source": "// PUT /api/Projects\ninterface UpdateProjectRequest {\n  /** The ID of the project you want to modify. */\n  id: number;\n  /** New name for the project (Optional). */\n  name?: string | null;\n  /** Updated ERD schema JSON string (Optional). */\n  contentJson?: string | null;\n}\n\nconst BASE_URL = 'https://erdpro.runasp.net';\n\nasync function putUpdateProject(body: UpdateProjectRequest, token: string): Promise<void> {\n  const res = await fetch(`${BASE_URL}/api/Projects`, {\n    method: 'PUT',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n}\n\n// Usage\nawait putUpdateProject({\n  \"id\": 1,\n  \"name\": \"Refactored Database Schema\",\n  \"contentJson\": \"{\\\"tables\\\": [{\\\"id\\\":\\\"table-1\\\",\\\"name\\\":\\\"Products\\\",\\\"columns\\\":[]}]}\"\n}, '<your-jwt>');"
-          }
-        ]
+        }
       }
     },
     "/api/Projects/{id}": {
@@ -821,14 +786,7 @@
               }
             }
           }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "typescript",
-            "label": "TypeScript (fetch)",
-            "source": "// GET /api/Projects/{id}\ninterface Project {\n  /** The unique identifier for the project. */\n  id?: number;\n  /** The name of the database schema. */\n  name?: string | null;\n  /** The core ERD data stored as a stringified JSON. Contains tables, columns, positions, and relationships. */\n  contentJson?: string | null;\n  /** Timestamp of when the project was created. */\n  createdAt?: string;\n}\n\nconst BASE_URL = 'https://erdpro.runasp.net';\n\nasync function getProjectById(id: number, token: string): Promise<Project> {\n  const res = await fetch(`${BASE_URL}/api/Projects/${id}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as Project;\n}\n\n// Usage\nconst result = await getProjectById(1, '<your-jwt>');\nconsole.log(result);"
-          }
-        ]
+        }
       },
       "delete": {
         "tags": [
@@ -901,14 +859,7 @@
               }
             }
           }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "typescript",
-            "label": "TypeScript (fetch)",
-            "source": "// DELETE /api/Projects/{id}\nconst BASE_URL = 'https://erdpro.runasp.net';\n\nasync function deleteProject(id: number, token: string): Promise<void> {\n  const res = await fetch(`${BASE_URL}/api/Projects/${id}`, {\n    method: 'DELETE',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n}\n\n// Usage\nawait deleteProject(1, '<your-jwt>');"
-          }
-        ]
+        }
       }
     },
     "/api/Schema/parse-to-json": {
@@ -968,7 +919,9 @@
                           "type": "INT",
                           "constraints": {
                             "isPK": true,
-                            "isNullable": false
+                            "isNullable": false,
+                            "isUnique": false,
+                            "isAutoIncrement": false
                           }
                         },
                         {
@@ -978,7 +931,9 @@
                           "length": "255",
                           "constraints": {
                             "isPK": false,
-                            "isNullable": false
+                            "isNullable": false,
+                            "isUnique": false,
+                            "isAutoIncrement": false
                           }
                         }
                       ],
@@ -998,7 +953,9 @@
                           "type": "INT",
                           "constraints": {
                             "isPK": true,
-                            "isNullable": false
+                            "isNullable": false,
+                            "isUnique": false,
+                            "isAutoIncrement": false
                           }
                         },
                         {
@@ -1007,7 +964,9 @@
                           "type": "INT",
                           "constraints": {
                             "isPK": false,
-                            "isNullable": false
+                            "isNullable": false,
+                            "isUnique": false,
+                            "isAutoIncrement": false
                           },
                           "foreignKey": {
                             "targetTableId": "tbl_users_101",
@@ -1022,7 +981,9 @@
                           "length": "18,2",
                           "constraints": {
                             "isPK": false,
-                            "isNullable": false
+                            "isNullable": false,
+                            "isUnique": false,
+                            "isAutoIncrement": false
                           }
                         }
                       ],
@@ -1037,7 +998,8 @@
                       "id": "rel_1",
                       "sourceTableId": "tbl_users_101",
                       "targetTableId": "tbl_orders_202",
-                      "type": "1-m"
+                      "relationType": "1-m",
+                      "isVirtual": false
                     }
                   ]
                 }
@@ -1059,7 +1021,9 @@
                           "type": "INT",
                           "constraints": {
                             "isPK": true,
-                            "isNullable": false
+                            "isNullable": false,
+                            "isUnique": false,
+                            "isAutoIncrement": false
                           }
                         },
                         {
@@ -1069,7 +1033,9 @@
                           "length": "255",
                           "constraints": {
                             "isPK": false,
-                            "isNullable": false
+                            "isNullable": false,
+                            "isUnique": false,
+                            "isAutoIncrement": false
                           }
                         }
                       ],
@@ -1089,7 +1055,9 @@
                           "type": "INT",
                           "constraints": {
                             "isPK": true,
-                            "isNullable": false
+                            "isNullable": false,
+                            "isUnique": false,
+                            "isAutoIncrement": false
                           }
                         },
                         {
@@ -1098,7 +1066,9 @@
                           "type": "INT",
                           "constraints": {
                             "isPK": false,
-                            "isNullable": false
+                            "isNullable": false,
+                            "isUnique": false,
+                            "isAutoIncrement": false
                           },
                           "foreignKey": {
                             "targetTableId": "tbl_users_101",
@@ -1113,7 +1083,9 @@
                           "length": "18,2",
                           "constraints": {
                             "isPK": false,
-                            "isNullable": false
+                            "isNullable": false,
+                            "isUnique": false,
+                            "isAutoIncrement": false
                           }
                         }
                       ],
@@ -1128,7 +1100,8 @@
                       "id": "rel_1",
                       "sourceTableId": "tbl_users_101",
                       "targetTableId": "tbl_orders_202",
-                      "type": "1-m"
+                      "relationType": "1-m",
+                      "isVirtual": false
                     }
                   ]
                 }
@@ -1150,7 +1123,9 @@
                           "type": "INT",
                           "constraints": {
                             "isPK": true,
-                            "isNullable": false
+                            "isNullable": false,
+                            "isUnique": false,
+                            "isAutoIncrement": false
                           }
                         },
                         {
@@ -1160,7 +1135,9 @@
                           "length": "255",
                           "constraints": {
                             "isPK": false,
-                            "isNullable": false
+                            "isNullable": false,
+                            "isUnique": false,
+                            "isAutoIncrement": false
                           }
                         }
                       ],
@@ -1180,7 +1157,9 @@
                           "type": "INT",
                           "constraints": {
                             "isPK": true,
-                            "isNullable": false
+                            "isNullable": false,
+                            "isUnique": false,
+                            "isAutoIncrement": false
                           }
                         },
                         {
@@ -1189,7 +1168,9 @@
                           "type": "INT",
                           "constraints": {
                             "isPK": false,
-                            "isNullable": false
+                            "isNullable": false,
+                            "isUnique": false,
+                            "isAutoIncrement": false
                           },
                           "foreignKey": {
                             "targetTableId": "tbl_users_101",
@@ -1204,7 +1185,9 @@
                           "length": "18,2",
                           "constraints": {
                             "isPK": false,
-                            "isNullable": false
+                            "isNullable": false,
+                            "isUnique": false,
+                            "isAutoIncrement": false
                           }
                         }
                       ],
@@ -1219,7 +1202,8 @@
                       "id": "rel_1",
                       "sourceTableId": "tbl_users_101",
                       "targetTableId": "tbl_orders_202",
-                      "type": "1-m"
+                      "relationType": "1-m",
+                      "isVirtual": false
                     }
                   ]
                 }
@@ -1249,14 +1233,7 @@
           "500": {
             "description": "Internal Server Error"
           }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "typescript",
-            "label": "TypeScript (fetch)",
-            "source": "// POST /api/Schema/parse-to-json\ninterface ParseRequest {\n  rawCode?: string | null;\n}\n\ninterface SchemaResponse {\n  /** List of visual tables with their columns and coordinates. */\n  tables?: TableDto[] | null;\n  /** List of logical relationships between tables (1:1, 1:N, M:N). */\n  tableRelationships?: TableRelationship[] | null;\n}\n\ninterface TableDto {\n  id?: string | null;\n  name?: string | null;\n  isJunctionTable?: boolean;\n  columns?: ColumnDto[] | null;\n  position?: PositionDto;\n}\n\ninterface TableRelationship {\n  id?: string | null;\n  sourceTableId?: string | null;\n  targetTableId?: string | null;\n  type?: string | null;\n}\n\ninterface ColumnDto {\n  id?: string | null;\n  name?: string | null;\n  type?: string | null;\n  length?: string | null;\n  constraints?: ColumnConstraints;\n  foreignKey?: ForeignKey;\n}\n\ninterface PositionDto {\n  x?: number;\n  y?: number;\n}\n\ninterface ColumnConstraints {\n  isPK?: boolean;\n  isNullable?: boolean;\n}\n\ninterface ForeignKey {\n  targetTableId?: string | null;\n  targetColumnId?: string | null;\n  relationType?: string | null;\n  onDelete?: string | null;\n  onUpdate?: string | null;\n}\n\nconst BASE_URL = 'https://erdpro.runasp.net';\n\nasync function postParseToJson(body: ParseRequest): Promise<SchemaResponse> {\n  const res = await fetch(`${BASE_URL}/api/Schema/parse-to-json`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as SchemaResponse;\n}\n\n// Usage\nconst result = await postParseToJson({\n  \"rawCode\": \"public class User { \\n    public int Id { get; set; }\\n    public string FullName { get; set; }\\n    public List<Order> Orders { get; set; }\\n}\\n\\npublic class Order {\\n    public int Id { get; set; }\\n    public int UserId { get; set; }\\n}\"\n});\nconsole.log(result);"
-          }
-        ]
+        }
       }
     },
     "/api/Schema/generate-code": {
@@ -1296,7 +1273,9 @@
                         "type": "INT",
                         "constraints": {
                           "isPK": true,
-                          "isNullable": false
+                          "isNullable": false,
+                          "isUnique": false,
+                          "isAutoIncrement": false
                         }
                       },
                       {
@@ -1306,7 +1285,9 @@
                         "length": "255",
                         "constraints": {
                           "isPK": false,
-                          "isNullable": false
+                          "isNullable": false,
+                          "isUnique": false,
+                          "isAutoIncrement": false
                         }
                       }
                     ],
@@ -1326,7 +1307,9 @@
                         "type": "INT",
                         "constraints": {
                           "isPK": true,
-                          "isNullable": false
+                          "isNullable": false,
+                          "isUnique": false,
+                          "isAutoIncrement": false
                         }
                       },
                       {
@@ -1335,7 +1318,9 @@
                         "type": "INT",
                         "constraints": {
                           "isPK": false,
-                          "isNullable": false
+                          "isNullable": false,
+                          "isUnique": false,
+                          "isAutoIncrement": false
                         },
                         "foreignKey": {
                           "targetTableId": "tbl_users_101",
@@ -1350,7 +1335,9 @@
                         "length": "18,2",
                         "constraints": {
                           "isPK": false,
-                          "isNullable": false
+                          "isNullable": false,
+                          "isUnique": false,
+                          "isAutoIncrement": false
                         }
                       }
                     ],
@@ -1365,7 +1352,8 @@
                     "id": "rel_1",
                     "sourceTableId": "tbl_users_101",
                     "targetTableId": "tbl_orders_202",
-                    "type": "1-m"
+                    "relationType": "1-m",
+                    "isVirtual": false
                   }
                 ]
               }
@@ -1387,7 +1375,9 @@
                         "type": "INT",
                         "constraints": {
                           "isPK": true,
-                          "isNullable": false
+                          "isNullable": false,
+                          "isUnique": false,
+                          "isAutoIncrement": false
                         }
                       },
                       {
@@ -1397,7 +1387,9 @@
                         "length": "255",
                         "constraints": {
                           "isPK": false,
-                          "isNullable": false
+                          "isNullable": false,
+                          "isUnique": false,
+                          "isAutoIncrement": false
                         }
                       }
                     ],
@@ -1417,7 +1409,9 @@
                         "type": "INT",
                         "constraints": {
                           "isPK": true,
-                          "isNullable": false
+                          "isNullable": false,
+                          "isUnique": false,
+                          "isAutoIncrement": false
                         }
                       },
                       {
@@ -1426,7 +1420,9 @@
                         "type": "INT",
                         "constraints": {
                           "isPK": false,
-                          "isNullable": false
+                          "isNullable": false,
+                          "isUnique": false,
+                          "isAutoIncrement": false
                         },
                         "foreignKey": {
                           "targetTableId": "tbl_users_101",
@@ -1441,7 +1437,9 @@
                         "length": "18,2",
                         "constraints": {
                           "isPK": false,
-                          "isNullable": false
+                          "isNullable": false,
+                          "isUnique": false,
+                          "isAutoIncrement": false
                         }
                       }
                     ],
@@ -1456,7 +1454,8 @@
                     "id": "rel_1",
                     "sourceTableId": "tbl_users_101",
                     "targetTableId": "tbl_orders_202",
-                    "type": "1-m"
+                    "relationType": "1-m",
+                    "isVirtual": false
                   }
                 ]
               }
@@ -1478,7 +1477,9 @@
                         "type": "INT",
                         "constraints": {
                           "isPK": true,
-                          "isNullable": false
+                          "isNullable": false,
+                          "isUnique": false,
+                          "isAutoIncrement": false
                         }
                       },
                       {
@@ -1488,7 +1489,9 @@
                         "length": "255",
                         "constraints": {
                           "isPK": false,
-                          "isNullable": false
+                          "isNullable": false,
+                          "isUnique": false,
+                          "isAutoIncrement": false
                         }
                       }
                     ],
@@ -1508,7 +1511,9 @@
                         "type": "INT",
                         "constraints": {
                           "isPK": true,
-                          "isNullable": false
+                          "isNullable": false,
+                          "isUnique": false,
+                          "isAutoIncrement": false
                         }
                       },
                       {
@@ -1517,7 +1522,9 @@
                         "type": "INT",
                         "constraints": {
                           "isPK": false,
-                          "isNullable": false
+                          "isNullable": false,
+                          "isUnique": false,
+                          "isAutoIncrement": false
                         },
                         "foreignKey": {
                           "targetTableId": "tbl_users_101",
@@ -1532,7 +1539,9 @@
                         "length": "18,2",
                         "constraints": {
                           "isPK": false,
-                          "isNullable": false
+                          "isNullable": false,
+                          "isUnique": false,
+                          "isAutoIncrement": false
                         }
                       }
                     ],
@@ -1547,7 +1556,8 @@
                     "id": "rel_1",
                     "sourceTableId": "tbl_users_101",
                     "targetTableId": "tbl_orders_202",
-                    "type": "1-m"
+                    "relationType": "1-m",
+                    "isVirtual": false
                   }
                 ]
               }
@@ -1559,27 +1569,27 @@
             "description": "OK",
             "content": {
               "text/plain": {
-                "schema": {},
+                "schema": { },
                 "example": {
                   "language": "SQL",
                   "code": "-- Generated by ERD Pro AI\nCREATE TABLE Users (\n    Id INT PRIMARY KEY,\n    FullName NVARCHAR(255) NOT NULL,\n    Email NVARCHAR(255) UNIQUE\n);\n\nCREATE TABLE Projects (\n    Id INT PRIMARY KEY,\n    Name NVARCHAR(100),\n    UserId INT,\n    CONSTRAINT FK_UserProject FOREIGN KEY (UserId) REFERENCES Users(Id)\n);",
-                  "timestamp": "2026-12-03T15:31:36.3210815Z"
+                  "timestamp": "2026-12-03T21:24:02.5424726Z"
                 }
               },
               "application/json": {
-                "schema": {},
+                "schema": { },
                 "example": {
                   "language": "SQL",
                   "code": "-- Generated by ERD Pro AI\nCREATE TABLE Users (\n    Id INT PRIMARY KEY,\n    FullName NVARCHAR(255) NOT NULL,\n    Email NVARCHAR(255) UNIQUE\n);\n\nCREATE TABLE Projects (\n    Id INT PRIMARY KEY,\n    Name NVARCHAR(100),\n    UserId INT,\n    CONSTRAINT FK_UserProject FOREIGN KEY (UserId) REFERENCES Users(Id)\n);",
-                  "timestamp": "2026-12-03T15:31:36.3210815Z"
+                  "timestamp": "2026-12-03T21:24:02.5424726Z"
                 }
               },
               "text/json": {
-                "schema": {},
+                "schema": { },
                 "example": {
                   "language": "SQL",
                   "code": "-- Generated by ERD Pro AI\nCREATE TABLE Users (\n    Id INT PRIMARY KEY,\n    FullName NVARCHAR(255) NOT NULL,\n    Email NVARCHAR(255) UNIQUE\n);\n\nCREATE TABLE Projects (\n    Id INT PRIMARY KEY,\n    Name NVARCHAR(100),\n    UserId INT,\n    CONSTRAINT FK_UserProject FOREIGN KEY (UserId) REFERENCES Users(Id)\n);",
-                  "timestamp": "2026-12-03T15:31:36.3210815Z"
+                  "timestamp": "2026-12-03T21:24:02.5424726Z"
                 }
               }
             }
@@ -1607,14 +1617,7 @@
           "500": {
             "description": "Internal Server Error"
           }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "typescript",
-            "label": "TypeScript (fetch)",
-            "source": "// POST /api/Schema/generate-code\ninterface SchemaResponse {\n  /** List of visual tables with their columns and coordinates. */\n  tables?: TableDto[] | null;\n  /** List of logical relationships between tables (1:1, 1:N, M:N). */\n  tableRelationships?: TableRelationship[] | null;\n}\n\ninterface TableDto {\n  id?: string | null;\n  name?: string | null;\n  isJunctionTable?: boolean;\n  columns?: ColumnDto[] | null;\n  position?: PositionDto;\n}\n\ninterface TableRelationship {\n  id?: string | null;\n  sourceTableId?: string | null;\n  targetTableId?: string | null;\n  type?: string | null;\n}\n\ninterface ColumnDto {\n  id?: string | null;\n  name?: string | null;\n  type?: string | null;\n  length?: string | null;\n  constraints?: ColumnConstraints;\n  foreignKey?: ForeignKey;\n}\n\ninterface PositionDto {\n  x?: number;\n  y?: number;\n}\n\ninterface ColumnConstraints {\n  isPK?: boolean;\n  isNullable?: boolean;\n}\n\ninterface ForeignKey {\n  targetTableId?: string | null;\n  targetColumnId?: string | null;\n  relationType?: string | null;\n  onDelete?: string | null;\n  onUpdate?: string | null;\n}\n\nconst BASE_URL = 'https://erdpro.runasp.net';\n\nasync function postGenerateCode(targetLanguage?: string, body: SchemaResponse): Promise<unknown> {\n  const query = new URLSearchParams();\n  if (targetLanguage !== undefined) query.set('targetLanguage', String(targetLanguage));\n  const res = await fetch(`${BASE_URL}/api/Schema/generate-code?${query}`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await postGenerateCode({\n  \"tables\": [\n    {\n      \"id\": \"tbl_users_101\",\n      \"name\": \"Users\",\n      \"isJunctionTable\": false,\n      \"columns\": [\n        {\n          \"id\": \"col_1\",\n          \"name\": \"Id\",\n          \"type\": \"INT\",\n          \"constraints\": {\n            \"isPK\": true,\n            \"isNullable\": false\n          }\n        },\n        {\n          \"id\": \"col_2\",\n          \"name\": \"Email\",\n          \"type\": \"NVARCHAR\",\n          \"length\": \"255\",\n          \"constraints\": {\n            \"isPK\": false,\n            \"isNullable\": false\n          }\n        }\n      ],\n      \"position\": {\n        \"x\": 0,\n        \"y\": 0\n      }\n    },\n    {\n      \"id\": \"tbl_orders_202\",\n      \"name\": \"Orders\",\n      \"isJunctionTable\": false,\n      \"columns\": [\n        {\n          \"id\": \"col_3\",\n          \"name\": \"Id\",\n          \"type\": \"INT\",\n          \"constraints\": {\n            \"isPK\": true,\n            \"isNullable\": false\n          }\n        },\n        {\n          \"id\": \"col_4\",\n          \"name\": \"UserId\",\n          \"type\": \"INT\",\n          \"constraints\": {\n            \"isPK\": false,\n            \"isNullable\": false\n          },\n          \"foreignKey\": {\n            \"targetTableId\": \"tbl_users_101\",\n            \"targetColumnId\": \"col_1\",\n            \"relationType\": \"1-n\"\n          }\n        },\n        {\n          \"id\": \"col_5\",\n          \"name\": \"TotalAmount\",\n          \"type\": \"DECIMAL\",\n          \"length\": \"18,2\",\n          \"constraints\": {\n            \"isPK\": false,\n            \"isNullable\": false\n          }\n        }\n      ],\n      \"position\": {\n        \"x\": 450,\n        \"y\": 0\n      }\n    }\n  ],\n  \"tableRelationships\": [\n    {\n      \"id\": \"rel_1\",\n      \"sourceTableId\": \"tbl_users_101\",\n      \"targetTableId\": \"tbl_orders_202\",\n      \"type\": \"1-m\"\n    }\n  ]\n});\nconsole.log(result);"
-          }
-        ]
+        }
       }
     }
   },
@@ -1784,6 +1787,20 @@
           },
           "isNullable": {
             "type": "boolean"
+          },
+          "isUnique": {
+            "type": "boolean"
+          },
+          "isAutoIncrement": {
+            "type": "boolean"
+          },
+          "defaultValue": {
+            "type": "string",
+            "nullable": true
+          },
+          "checkConstraint": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -1838,6 +1855,14 @@
           "onUpdate": {
             "type": "string",
             "nullable": true
+          },
+          "sourceParticipation": {
+            "type": "string",
+            "nullable": true
+          },
+          "targetParticipation": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -1889,7 +1914,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "The final ERD structure generated by Gemini AI."
+        "description": "The final ERD structure produced by the AI provider (Groq)."
       },
       "DTOs.SchemaDTOs.TableDto": {
         "type": "object",
@@ -1904,6 +1929,10 @@
           },
           "isJunctionTable": {
             "type": "boolean"
+          },
+          "color": {
+            "type": "string",
+            "nullable": true
           },
           "columns": {
             "type": "array",
@@ -1933,9 +1962,28 @@
             "type": "string",
             "nullable": true
           },
-          "type": {
+          "relationType": {
             "type": "string",
             "nullable": true
+          },
+          "sourceParticipation": {
+            "type": "string",
+            "nullable": true
+          },
+          "targetParticipation": {
+            "type": "string",
+            "nullable": true
+          },
+          "onDelete": {
+            "type": "string",
+            "nullable": true
+          },
+          "onUpdate": {
+            "type": "string",
+            "nullable": true
+          },
+          "isVirtual": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false,
@@ -1966,7 +2014,7 @@
             "nullable": true
           }
         },
-        "additionalProperties": {}
+        "additionalProperties": { }
       },
       "Models.Project": {
         "type": "object",
@@ -2036,7 +2084,7 @@
   },
   "security": [
     {
-      "Bearer": []
+      "Bearer": [ ]
     }
   ],
   "tags": [
@@ -2050,7 +2098,7 @@
     },
     {
       "name": "3. AI Schema Engine",
-      "description": "### 🤖 AI-Powered Architect (Gemini 3 Flash)\n\nThe intelligence layer of ERD Pro that bridges the gap between raw code and visual database design.\n\n#### **Capabilities:**\n* **Code to ERD**: Transforms C# Classes or SQL DDL into structured JSON schemas.\n* **ERD to Code**: Reverse-engineers visual designs back into production-ready scripts.\n* **Intelligent Layout**: AI-calculated positioning to prevent table overlapping on the canvas.\n\n| Input Type | Model | Output |\n| :--- | :--- | :--- |\n| Raw Code / SQL | Gemini 3 Flash | Visual JSON Schema |\n\n🔒 **Performance**: Real-time structural analysis with low-latency response."
+      "description": "### 🤖 AI-Powered Architect (Groq gpt-oss-120b)\n\nThe intelligence layer of ERD Pro that bridges the gap between raw code and visual database design.\n\n#### **Capabilities:**\n* **Code to ERD**: Transforms C# Classes or SQL DDL into structured JSON schemas.\n* **ERD to Code**: Reverse-engineers visual designs back into production-ready scripts.\n* **Intelligent Layout**: AI-calculated positioning to prevent table overlapping on the canvas.\n\n| Input Type | Model | Output |\n| :--- | :--- | :--- |\n| Raw Code / SQL | Groq gpt-oss-120b | Visual JSON Schema |\n\n🔒 **Performance**: Real-time structural analysis with low-latency response."
     }
   ]
 }
