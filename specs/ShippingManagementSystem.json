@@ -1,8 +1,8 @@
 {
   "openapi": "3.0.4",
   "info": {
-    "title": "📦 ShipFlow: Professional Logistics & Supply Chain API",
-    "description": "### 🌐 Overview\n**ShipFlow** is a comprehensive, enterprise-grade shipping management system designed to streamline the lifecycle of domestic logistics. It provides a unified digital environment for **Merchants**, **Shipping Representatives**, and **Administrators** to coordinate complex delivery operations.\n\n#### 🚀 Core System Capabilities\n* **Automated Dispatch Engine**: A high-precision workflow that manages order transitions across multiple states (`New`, `Pendding`, `Delivered`) while maintaining strict data integrity.\n* **Dynamic Pricing Framework**: An intelligent calculation engine that resolves shipping fees based on **Standard Weights**, **City Surcharges**, and customized **Merchant Special Rates**.\n* **Administrative Governance**: Real-time **BI Dashboards** and analytics for monitoring revenue, delivery efficiency, and workforce performance across all geographical branches.\n* **Architectural Excellence**: Engineered with the **Specification Pattern** and **Unit of Work** to ensure atomic database transactions and a scalable, decoupled business logic layer.\n\n#### 🔑 Identity & Access Governance\nSecured via **ASP.NET Core Identity** and **JWT Bearer Authentication**. The API implements a granular **Permission-Based Access Control (PBAC)** model, allowing administrators to define precise module-level permissions for every employee group.\n\n#### 🛡️ Compliance & Auditability\nEvery shipment and user action is protected by a **Soft-Delete Lifecycle** and a standardized **Rejected Reasons Library**, ensuring a permanent audit trail for financial and operational transparency.",
+    "title": "ShipFlow Shipping Management API",
+    "description": "ShipFlow is the backend API of a shipping management system, built with ASP.NET Core. Merchants create shipping orders, shipping representatives deliver them, and admins and employees manage the company's data.\n\n## What the API covers\n\n- **Orders**: create orders, work out the shipping fee, assign an order to a representative and move it through its states (`New`, `Pendding`, `DeliveredToTheRepresentative`, `Delivered` and so on).\n- **People**: merchants, shipping representatives and employees.\n- **Setup data**: governorates, cities, branches, charge types (delivery speed levels), rejection reasons and the global pricing settings.\n- **Access control**: employee permission groups.\n- **Dashboard**: order and revenue statistics.\n\n## Authentication\n\nCall `POST /Account/Login` to get a JWT. Send it in the `Authorization` header as `Bearer {token}`. Tokens last 30 days.\n\nMost endpoints need a token. These do not: the three login and password-reset endpoints, `GET /Dashboard`, and all `RejectedReasons` endpoints.\n\nThere are four roles: Admin, Merchant, Shipping Representative and Employee. Employees also need a specific permission for each action, for example `Orders.Edit`. Each operation below lists who can call it.\n\n## Things to know\n\n- Deleting is a soft delete in most places. The `Delete` endpoints flip an `IsDeleted` flag, so calling one twice restores the record. The exceptions are `RejectedReasons` and `Group`, which delete for real.\n- List endpoints are paginated with `PageIndex` and `PageSize`. The maximum page size differs per endpoint and is listed on each one.\n- Many errors come back as a plain text message, not JSON.\n- The order state is spelled `Pendding` in the API. Use that spelling in requests.\n",
     "contact": {
       "name": "Khaled Ayman",
       "url": "https://github.com/khaledaymn",
@@ -10,14 +10,19 @@
     },
     "version": "v1"
   },
+  "servers": [
+    {
+      "url": "https://shippingmanagementsystem.runasp.net"
+    }
+  ],
   "paths": {
     "/Account/Login": {
       "post": {
         "tags": [
-          "1. Security & Identity"
+          "1. Account & Authentication"
         ],
-        "summary": "Authenticate user and issue access token",
-        "description": "### 🔐 Secure Authentication & Authorization Engine\n\nThis endpoint serves as the primary gateway to the system. It validates user credentials and returns a comprehensive identity package, including security tokens and granular permissions.\n\n#### **⚙️ Internal Business Logic:**\n| Step | Action | Details |\n| :--- | :--- | :--- |\n| **1. Request Validation** | Model State Check | Ensures Email/Username and Password are provided and correctly formatted. |\n| **2. Admin Auto-Seeding** | Emergency Access | If the database is empty and input matches `appsettings.json` Admin credentials, the system automatically creates the root Admin account. |\n| **3. Identity Lookup** | Dual-Stream Auth | The system attempts to find the user by **Email** first; if not found, it falls back to **Username** lookup. |\n| **4. Role Extraction** | RBAC Analysis | Retrieves all assigned roles (Admin, Merchant, Delivery, Employee) from the Identity system. |\n| **5. Permission Mapping** | Employee Claims | For **Employee** roles, it parses claims with the format `Permission.{Module}.{Action}` and groups them into a structured dictionary for the Frontend. |\n| **6. Token Generation** | JWT Signing | Issues a cryptographically signed token containing `Email`, `Jti`, and `Role` claims for session management. |\n\n#### **🛡️ Security Specifications:**\n* **Hashing**: Passwords are verified using ASP.NET Core Identity's default PBKDF2 hashing. \n* **Policy**: Implements **Role-Based Access Control (RBAC)** and **Claim-Based Authorization**. \n* **Expiration**: Token validity is governed by the `JWT:DurationInDays` configuration (currently set to 30 days). \n\n> **⚠️ Important:** The `Token` returned must be included in the header of all protected requests as: `Authorization: Bearer {token}`.",
+        "summary": "Log in",
+        "description": "Log in with an email (or a username) and a password. The API looks the user up by email first, then by username.\n\nThe response contains the user's id, name, email, role and the JWT in `token`. For employees it also contains a `permissions` map, for example `{\"Orders\": [\"View\", \"Create\"]}`. The token is valid for 30 days. Send it in later requests as `Authorization: Bearer {token}`.\n\n**Access:** Public. No token needed.\n\n**Errors:**\n- 400: missing fields or wrong credentials.\n- 500: unexpected server error.",
         "operationId": "PerformLogin",
         "requestBody": {
           "content": {
@@ -205,16 +210,17 @@
             "label": "TypeScript (fetch)",
             "source": "// POST /Account/Login\ninterface LoginDTO {\n  email: string;\n  password: string;\n}\n\ninterface AuthenticationResponseDTO {\n  id?: string | null;\n  message?: string | null;\n  name?: string | null;\n  email?: string | null;\n  token?: string | null;\n  role?: string | null;\n  permissions?: Record<string, unknown> | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function performLogin(body: LoginDTO): Promise<AuthenticationResponseDTO> {\n  const res = await fetch(`${BASE_URL}/Account/Login`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as AuthenticationResponseDTO;\n}\n\n// Usage\nconst result = await performLogin({\n  \"email\": \"admin@gmail.com\",\n  \"password\": \"P@ssword123\"\n});\nconsole.log(result);"
           }
-        ]
+        ],
+        "security": []
       }
     },
     "/Account/ForgetPassword": {
       "post": {
         "tags": [
-          "1. Security & Identity"
+          "1. Account & Authentication"
         ],
-        "summary": "Initiate password recovery workflow",
-        "description": "### 📧 Account Recovery Engine\n\nThis endpoint manages the initial phase of the password reset process. It validates user existence and dispatches a secure, time-limited token via the configured SMTP service.\n\n#### **⚙️ Internal Execution Flow:**\n| Step | Action | Logic Source |\n| :--- | :--- | :--- |\n| **1. Identity Check** | User Validation | Queries `AspNetUsers` using `UserManager.FindByEmailAsync`. If not found, returns **400 BadRequest**. |\n| **2. Token Generation** | Security Token | Generates a specific password reset token cryptographically linked to the user account. |\n| **3. Safe Encoding** | URL Preparation | Performs `HttpUtility.UrlEncode` on the token to ensure safe transmission via email query parameters. |\n| **4. Email Dispatch** | SMTP Integration | Triggers `EmailService.SendEmailAsync` to send an HTML-formatted message using `MailKit`. |\n\n#### **🛡️ Security Safeguards:**\n* **Token Validity**: The token is invalidated immediately upon a successful password change or after its expiration period. \n* **Encryption**: Email transmission is secured via SSL/TLS protocols as defined in the system settings. \n\n> **Note:** Successful requests will return a confirmation string containing the recipient's email address.",
+        "summary": "Request a password reset email",
+        "description": "Sends a password reset email to the given address. The email contains a reset token. Use that token with `POST /Account/ResetPassword`.\n\nOn success the response is a text message that includes the email address.\n\n**Access:** Public. No token needed.\n\n**Errors:**\n- 400: invalid request body.\n- 404: no account with that email, or the email could not be sent.\n- 500: unexpected server error.",
         "operationId": "PostForgetPassword",
         "requestBody": {
           "content": {
@@ -351,16 +357,17 @@
             "label": "TypeScript (fetch)",
             "source": "// POST /Account/ForgetPassword\ninterface ForgetPasswordDTO {\n  email: string;\n}\n\ninterface SuccessResponse {\n  /** Human-readable confirmation message. */\n  message?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function postForgetPassword(body: ForgetPasswordDTO): Promise<SuccessResponse> {\n  const res = await fetch(`${BASE_URL}/Account/ForgetPassword`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as SuccessResponse;\n}\n\n// Usage\nconst result = await postForgetPassword({\n  \"email\": \"khaled.ayman@gmail.com\"\n});\nconsole.log(result);"
           }
-        ]
+        ],
+        "security": []
       }
     },
     "/Account/ResetPassword": {
       "post": {
         "tags": [
-          "1. Security & Identity"
+          "1. Account & Authentication"
         ],
-        "summary": "Finalize password reset using recovery token",
-        "description": "### 🔒 Secure Credential Update\n\nThis endpoint completes the account recovery cycle. It consumes the cryptographic token generated in the 'Forget Password' phase to authorize a password override.\n\n#### **⚙️ Internal Business Logic:**\n| Step | Action | Logic Source |\n| :--- | :--- | :--- |\n| **1. Identity Validation** | Account Lookup | Verifies that the provided **Email** corresponds to an active user in the `AspNetUsers` store. |\n| **2. Cryptographic Check** | Token Verification | The `UserManager` validates the **Token** signature, ensuring it hasn't been tampered with or expired. |\n| **3. Policy Enforcement** | Password Complexity | Ensures the new password meets system requirements (Length, Non-Alphanumeric, etc.). |\n| **4. Database Update** | Hash Rotation | If valid, the existing password hash is replaced, and the `SecurityStamp` is updated to invalidate existing sessions. |\n\n#### **🛡️ Security Policies:**\n* **One-Time Consumption**: Once a token is successfully used, it is immediately revoked. \n* **Session Invalidation**: Resetting the password will trigger a logout across all devices for this user account. \n\n> **Note:** If the process fails due to an expired token, the user must restart the 'Forget Password' flow.",
+        "summary": "Reset a password with the emailed token",
+        "description": "Sets a new password using the token from the reset email. The new password has to meet the password rules of the system.\n\nA successful reset changes the user's security stamp, so old sessions stop being valid. If the token has expired, request a new one with `POST /Account/ForgetPassword`.\n\n**Access:** Public. No token needed.\n\n**Errors:**\n- 400: invalid request body.\n- 404: wrong email, invalid or expired token, or a password that does not meet the rules.\n- 500: unexpected server error.",
         "operationId": "PostResetPassword",
         "requestBody": {
           "content": {
@@ -503,16 +510,17 @@
             "label": "TypeScript (fetch)",
             "source": "// POST /Account/ResetPassword\ninterface ResetPasswordDTO {\n  token: string;\n  email: string;\n  password: string;\n}\n\ninterface SuccessResponse {\n  /** Human-readable confirmation message. */\n  message?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function postResetPassword(body: ResetPasswordDTO): Promise<SuccessResponse> {\n  const res = await fetch(`${BASE_URL}/Account/ResetPassword`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as SuccessResponse;\n}\n\n// Usage\nconst result = await postResetPassword({\n  \"token\": \"AQAAANCMnd8BFdERjHoAwE...\",\n  \"email\": \"khaled.ayman@gmail.com\",\n  \"password\": \"SecureNewPassword123!\"\n});\nconsole.log(result);"
           }
-        ]
+        ],
+        "security": []
       }
     },
     "/Account/ChangePassword": {
       "post": {
         "tags": [
-          "1. Security & Identity"
+          "1. Account & Authentication"
         ],
-        "summary": "Update user password while authenticated",
-        "description": "### 🔐 Authenticated Credential Management\n\nAllows logged-in users to update their security credentials by verifying their existing password. This endpoint is protected and requires a valid JWT with appropriate roles.\n\n#### **⚙️ Internal Business Logic:**\n| Step | Action | Logic Source |\n| :--- | :--- | :--- |\n| **1. Request Check** | Data Integrity | Validates that the new password is not identical to the current one. |\n| **2. User Verification** | Account Lookup | Uses `UserManager.FindByIdAsync` to retrieve the user record. Returns **404** if not found. |\n| **3. Security Verification** | Identity Check | Verifies the **OldPassword** using `CheckPasswordAsync`. Returns **400** if verification fails. |\n| **4. Hash Update** | Credential Rotation | Invokes `ChangePasswordAsync` which resets the hash and rotates the `SecurityStamp`. |\n\n#### **🛡️ Security Policies:**\n* **Role Protection**: Accessible by all registered system roles (Admin, Merchant, Delivery, Employee). \n* **Session Termination**: Password rotation triggers an automatic session invalidation across all devices. \n\n> **Note:** Upon success, the user will need to use the new credentials for any future login sessions.",
+        "summary": "Change your password",
+        "description": "Changes the password of a logged-in user. The request needs the current password and the new one. The new password must be different from the current one.\n\nAfter the change the user has to log in with the new password.\n\n**Access:** Any logged-in user (Admin, Merchant, Shipping Representative or Employee).\n\n**Errors:**\n- 400: invalid request body.\n- 404: user not found, wrong current password, or the new password is the same as the old one.\n- 500: unexpected server error.",
         "operationId": "PostChangePassword",
         "requestBody": {
           "content": {
@@ -696,10 +704,10 @@
     "/Account/GetSpecificUserData/{role}/{id}": {
       "get": {
         "tags": [
-          "1. Security & Identity"
+          "1. Account & Authentication"
         ],
-        "summary": "Fetch detailed user profile by role and ID",
-        "description": "### 👤 Polymorphic Profile Resolver\n\nThis endpoint retrieves extended user data by dynamically resolving the user's role. It aggregates data from multiple domain entities to provide a complete profile view.\n\n#### **⚙️ Internal Business Logic:**\n| Step | Action | Implementation Details |\n| :--- | :--- | :--- |\n| **1. Primary Lookup** | Identity Check | Verifies base user existence in `AspNetUsers`. |\n| **2. Role Dispatch** | Entity Joining | Joins the relevant sub-table (`Employees`, `Merchants`, or `ShippigRepresentatives`) based on the `{role}` parameter. |\n| **3. Permission Matrix** | Claim Parsing | (Employee only) Flattens module-based claims into a structured dictionary. |\n| **4. Special Pricing** | Data Aggregation | (Merchant only) Resolves city-specific pricing overrides from `MerchantSpecialPrices`. |\n\n#### **🛡️ Authorization:**\n* **Role-Based**: Accessible by all authenticated staff and partners. \n* **Restriction**: Users can generally only query their own ID or IDs within their management scope. \n\n> **Note:** If `{role}` is 'Employee', the response will include a `Permissions` dictionary.",
+        "summary": "Get a user's profile by role and id",
+        "description": "Returns the profile of one user. `role` decides which profile is loaded: `Employee`, `Merchant` or `ShippingRepresentative`. `id` is the user's id (a GUID).\n\nAn employee profile includes a `Permissions` map. A merchant profile includes the merchant's special city prices.\n\nThe endpoint does not check that the id belongs to the caller. Any logged-in user can read any profile.\n\n**Access:** Any logged-in user (Admin, Merchant, Shipping Representative or Employee).\n\n**Errors:**\n- 404: user not found.\n- 500: unexpected server error.",
         "operationId": "GetProfileById",
         "parameters": [
           {
@@ -871,10 +879,10 @@
     "/Account/EditProfile": {
       "put": {
         "tags": [
-          "1. Security & Identity"
+          "1. Account & Authentication"
         ],
-        "summary": "Update authenticated user personal profile",
-        "description": "### 📝 Profile Information Management\n\nAllows authenticated users to modify their personal contact information, address, and system identifiers. This operation interacts directly with the **ASP.NET Core Identity** system to ensure data integrity and normalization.\n\n#### **⚙️ Internal Execution Flow:**\n| Step | Action | Logic |\n| :--- | :--- | :--- |\n| **1. Identity Validation** | Record Retrieval | Uses `UserManager.FindByIdAsync` to fetch the user by ID. Returns **400 BadRequest** if the user is not found. |\n| **2. Delta Application** | Selective Update | Only fields provided with non-null values (Name, Email, Phone, etc.) are modified on the entity. |\n| **3. Consistency Sync** | Data Normalization | Invokes `userManager.UpdateAsync` to handle email/username normalization and persistent storage updates. |\n| **4. Persistence** | Database Commit | Triggers `unitOfWork.Save()` to finalize changes in the underlying SQL database. |\n\n#### **🛡️ Security Policies:**\n* **Selective Field Update**: Properties like `HireDate` or `Role` are generally ignored to prevent unauthorized privilege escalation. \n* **Identity Synchronization**: Changing the Email will automatically trigger a re-normalization of the security fields. \n\n> **⚠️ Warning:** Modifying the **Email** or **UserName** may affect the user's future login credentials.",
+        "summary": "Edit your profile",
+        "description": "Updates a user's profile. Only the fields you send with a value are changed. Fields you leave out or send as `null` stay as they are.\n\nChanging the email or username changes what the user logs in with.\n\n**Access:** Any logged-in user (Admin, Merchant, Shipping Representative or Employee).\n\n**Errors:**\n- 400: user not found or the update was rejected (for example, a duplicate email).",
         "operationId": "PutEditProfile",
         "requestBody": {
           "content": {
@@ -1038,10 +1046,10 @@
     "/Orders/GetAll": {
       "get": {
         "tags": [
-          "2. Operations & Order Lifecycle"
+          "2. Orders"
         ],
-        "summary": "Retrieve a paginated list of shipments with advanced filtering",
-        "description": "### 📦 Order Discovery & Intelligence\n\nThis endpoint serves as the primary data source for order management. It allows users to browse through the entire shipment ledger using a powerful multi-criteria filtering engine.\n\n#### **⚙️ Search & Filter Capabilities:**\n| Component | Logic |\n| :--- | :--- |\n| **Global Search** | Matches query against `CustomerName`, `Phone1`, and `Phone2`. |\n| **Status Filter** | Isolates orders by their current workflow state (e.g., `New`, `PostPoned`). |\n| **Temporal Range** | Filters by `FromDate` and `ToDate` to analyze specific timeframes. |\n| **Entity Binding** | Filters specifically by `MerchantId` or `ShippingRepresentativeId`. |\n\n#### **🔒 Internal Execution Workflow:**\n1. **Parameter Binding**: Captures all criteria from the query string into the `OrderParams` object. \n2. **Specification Building**: The `OrderSpecification` class dynamically constructs the SQL `WHERE` clause based on provided non-null parameters. \n3. **Data Fetching**: Executes a repository call with **Eager Loading** for `City`, `Merchant`, and `Representative` navigation properties. \n4. **Pagination Wrapper**: Calculates total counts and wraps results in a `PaginationResponse` for consistent UI handling. \n\n> **Role Note:** Administrators can view all records, while Merchants and Representatives see data filtered by their respective ownership.",
+        "summary": "List orders",
+        "description": "Returns a paginated list of orders. Every filter is optional:\n\n- `Search`: matches the customer name and both phone numbers.\n- `OrderState`, `OrderType`, `PaymentType`: filter by those values.\n- `CityId`, `BranchId`, `MerchantId`, `ShippingRepresentativeId`: filter by those ids.\n- `FromDate` and `ToDate`: filter by creation date.\n- `IsDeleted`: show soft-deleted orders.\n- `Sort`, `PageIndex`, `PageSize`: sorting and paging.\n\nThe list is not filtered by the caller. A merchant sees only their own orders if the client sends their `MerchantId`.\n\n**Access:** Admin, Merchant, Shipping Representative, or an Employee with the `Orders.View` permission.\n\n**Errors:**\n- 500: unexpected server error.",
         "operationId": "GetOrdersList",
         "parameters": [
           {
@@ -1383,10 +1391,10 @@
     "/Orders/GetById/{id}": {
       "get": {
         "tags": [
-          "2. Operations & Order Lifecycle"
+          "2. Orders"
         ],
-        "summary": "Fetch comprehensive details of a single shipment",
-        "description": "### 🔍 Deep Order Inspection\n\nRetrieves a full diagnostic view of a specific shipment by its unique ID. This endpoint aggregates core shipment data with related entity names and itemized product lists.\n\n#### **⚙️ Data Composition:**\n| Section | Included Information |\n| :--- | :--- |\n| **Customer Info** | Name, primary/secondary phones, and specific delivery location. |\n| **Financials** | Calculated `ChargePrice`, `OrderPrice`, and the total `AmountReceived`. |\n| **Logistics Context** | Linked City, Branch, Charge Type, and Assigned Representative name. |\n| **Inventory** | A collection of `Products` including weights and quantities per item. |\n\n#### **🔒 Internal Retrieval Logic:**\n1. **ID Resolution**: Validates the ID against the primary `Orders` table. \n2. **Eager Loading**: Automatically resolves navigation properties using the **OrderSpecification** to avoid N+1 query issues. \n3. **Mapping**: Transforms the internal entity model into a flattened `OrderDTO` designed for frontend consumption.\n\n> **Authorization Note:** Access is strictly controlled via policies. Merchants can only retrieve orders they initiated, while staff accessibility depends on their group permissions.",
+        "summary": "Get an order by id",
+        "description": "Returns one order: customer details, prices (`OrderPrice`, `ChargePrice`, `AmountReceived`), the city, branch, charge type, merchant, representative name and the list of products with weight and quantity.\n\n**Access:** Admin, Merchant, Shipping Representative, or an Employee with the `Orders.View` permission.\n\n**Errors:**\n- 404: order not found.",
         "operationId": "GetOrderDetails",
         "parameters": [
           {
@@ -1620,10 +1628,10 @@
     "/Orders/AssignToDelivery/{id}": {
       "put": {
         "tags": [
-          "2. Operations & Order Lifecycle"
+          "2. Orders"
         ],
-        "summary": "Assign a shipment to a delivery representative",
-        "description": "### 🚛 Logistics Assignment Workflow\n\nThis endpoint transitions a shipment from the warehouse inventory to a specific delivery representative's custody. It enforces strict business rules to ensure valid state transitions.\n\n#### **⚙️ Strict Validation Rules:**\n| Rule | Logic | Action on Failure |\n| :--- | :--- | :--- |\n| **Identity Verification** | Ensures the `ShippingRepresentativeId` exists in the system. | Returns **400 BadRequest** |\n| **Initial State Check** | Orders must be in `Pendding` state before assignment. | Returns **400 BadRequest** |\n| **New Order Block** | Orders in `New` state must be reviewed before assignment. | Returns **400 BadRequest** |\n| **Soft-Delete Guard** | Deleted orders cannot be processed for delivery. | Returns **400 BadRequest** |\n| **Duplicate Prevention** | Prevents re-assigning orders already with a representative. | Returns **400 BadRequest** |\n\n#### **🔒 Internal Execution Logic:**\n1. **Entity Retrieval**: Fetches the `Order` record by its unique ID. \n2. **State Analysis**: Checks current `OrderState` and `IsDeleted` flag. \n3. **Relationship Binding**: Links the `ShippigRepresentative` entity to the order. \n4. **State Transition**: Automatically promotes the status to `DeliveredToTheRepresentative`.\n\n> **Note:** This operation is reserved for Administrators and internal Employees with 'Edit' permissions.",
+        "summary": "Assign an order to a representative",
+        "description": "Gives an order to a shipping representative. The request needs `shippingRepresentativeId`. On success the order state becomes `DeliveredToTheRepresentative`.\n\nThe order must be in the `Pendding` state. The call fails if the order is still `New`, is deleted, is already assigned, or the representative does not exist.\n\n**Access:** Admin, or an Employee with the `Orders.Edit` permission.\n\n**Errors:**\n- 400: any of the rules above is broken. The message says which one.",
         "operationId": "AssignShipmentToDriver",
         "parameters": [
           {
@@ -1780,10 +1788,10 @@
     "/Orders/GetByStatus/{status}": {
       "get": {
         "tags": [
-          "2. Operations & Order Lifecycle"
+          "2. Orders"
         ],
-        "summary": "Filter shipments by their current lifecycle state",
-        "description": "### 🚦 Status-Based Order Retrieval\n\nThis endpoint allows for quick access to shipments grouped by a specific operational state (e.g., all `Delivered` orders or all `New` orders). It is highly optimized for dashboard counters and queue management.\n\n#### **⚙️ Workflow Logic:**\n| Step | Action | Implementation |\n| :--- | :--- | :--- |\n| **1. Param Parsing** | Status Mapping | Receives the status as a string and maps it to the internal `OrderState` Enum. |\n| **2. Spec Execution** | Target Selection | Invokes `OrderSpecification(status)` to generate a filtered SQL query. |\n| **3. Data Assembly** | Navigation Mapping | Fetches linked data (Cities, Merchants) and converts the entities into a list of `OrderDTO`. |\n\n#### **📋 Valid Status Examples:**\n`New`, `Pendding`, `DeliveredToTheRepresentative`, `Delivered`, `CanceledByCustomer`, etc.\n\n> **Note:** This endpoint returns a flat list of all matching records. For large datasets, it is recommended to use the `GetAll` endpoint with pagination parameters.",
+        "summary": "List orders by state",
+        "description": "Returns every order in one state as a plain list, without paging. Example states: `New`, `Pendding`, `DeliveredToTheRepresentative`, `Delivered`, `CanceledByCustomer`, `PostPoned`.\n\nFor large result sets use `GET /Orders/GetAll` with `OrderState` and paging instead.\n\n**Access:** Admin, Merchant, Shipping Representative, or an Employee with the `Orders.View` permission.",
         "operationId": "GetOrdersByWorkflowStatus",
         "parameters": [
           {
@@ -2058,10 +2066,10 @@
     "/Orders/GetProductsByOrderId/{orderId}": {
       "get": {
         "tags": [
-          "2. Operations & Order Lifecycle"
+          "2. Orders"
         ],
-        "summary": "Retrieve itemized inventory for a specific order",
-        "description": "### 📦 Product Breakdown Workflow\n\nThis endpoint provides an itemized list of all physical products associated with a specific shipment. It is essential for generating packing slips and calculating precise shipping weights.\n\n#### **⚙️ Internal Execution Flow:**\n| Step | Action | Logic Implementation |\n| :--- | :--- | :--- |\n| **1. Parent Validation** | Order Verification | First, queries the `Orders` repository to confirm the parent record exists. |\n| **2. Child Discovery** | Product Lookup | Executes a filtered query on the `Products` table using the `OrderId` foreign key. |\n| **3. Aggregation** | Projection | Maps internal product entities to `ProductDTO` objects including weight and quantity data. |\n\n#### **📋 Data Usage:**\n* **Weight Calculation**: Total shipment weight is derived from the sum of `Weight * Quantity` for all items in this list.\n* **Order Validation**: Ensuring the contents match the merchant's description before dispatch.\n\n> **Authorization Note:** Access is restricted to relevant stakeholders. Merchants can only view products for their own orders.",
+        "summary": "List the products of an order",
+        "description": "Returns the products of one order, each with its name, weight and quantity. The order's total weight is the sum of weight times quantity over these products.\n\n**Access:** Admin, Merchant, Shipping Representative, or an Employee with the `Orders.View` permission.",
         "operationId": "GetShipmentInventory",
         "parameters": [
           {
@@ -2235,10 +2243,10 @@
     "/Orders/CreateOrder": {
       "post": {
         "tags": [
-          "2. Operations & Order Lifecycle"
+          "2. Orders"
         ],
-        "summary": "Create a new shipment and calculate shipping fees",
-        "description": "### 💳 Order Creation & Pricing Engine\n\nThis endpoint validates shipment data and executes the core pricing algorithm to determine the final shipping cost based on multiple logistics variables.\n\n#### **⚖️ Pricing Algorithm Breakdown:**\nThe final `ChargePrice` is calculated using the following priority logic:\n1. **Base City Price**: System checks for a `MerchantSpecialPrice` for the destination city. If not set, it defaults to the standard `City.ChargePrice`.\n2. **Rural Surcharge**: If `ShippingToVillage` is **true**, a fixed `VillagePrice` from the system standards is added.\n3. **Weight Penalty**: If the total weight exceeds the `StandardWeight` limit, an additional fee per KG (`KGprice`) is applied to the excess weight.\n4. **Pickup Fee**: If `OrderType` is 'PickupFromTheMerchant', a specialized pickup fee is added.\n5. **Service Level**: Adds the `ExtraPrice` defined by the selected `ChargeType` (e.g., Express Surcharge).\n\n#### **🔒 Internal Execution Steps:**\n| Step | Action | implementation Details |\n| :--- | :--- | :--- |\n| **1. Validation** | Relationship Check | Verifies existence of City, Branch, ChargeType, and Merchant. |\n| **2. Inventory Sum** | Weight Analysis | Sums `Weight * Quantity` for all items to get `TotalWeight`. |\n| **3. Financials** | Cost Calculation | Executes the pricing engine and determines `AmountReceived` based on `PaymentType`. |\n| **4. Persistence** | Dual-Phase Save | Saves the `Order` first to generate an ID, then persists all linked `Products`. |\n\n> **Note:** Upon successful creation, the order is placed in the `New` state by default.",
+        "summary": "Create an order",
+        "description": "Creates an order in the `New` state and calculates its shipping fee (`ChargePrice`). The city, branch, charge type and merchant must exist. `AmountReceived` is set from `PaymentType` and `OrderPrice`. The response is a text message with the new order id.\n\n**How the fee is calculated**\n\n1. Start with the merchant's special price for the destination city. If there is none, use the city's `ChargePrice`.\n2. If `ShippingToVillage` is true, add the village price from the global settings.\n3. If the total weight is above the standard weight, add the price per extra kg for the excess.\n4. If `OrderType` is `PickupFromTheMerchant`, add the pickup fee.\n5. Add the `ExtraPrice` of the chosen charge type.\n\nThe total weight is the sum of weight times quantity over all products.\n\n**Access:** Admin, Merchant, or an Employee with the `Orders.View` permission. (The code checks `View` here, not `Create`.)\n\n**Errors:**\n- 400: invalid body, or the city, branch, charge type or merchant was not found.",
         "operationId": "PostCreateOrder",
         "requestBody": {
           "content": {
@@ -2465,10 +2473,10 @@
     "/Orders/UpdateOrder/{id}": {
       "put": {
         "tags": [
-          "2. Operations & Order Lifecycle"
+          "2. Orders"
         ],
-        "summary": "Update order state and operational notes",
-        "description": "### 🔄 Shipment Lifecycle Update\n\nAllows authorized stakeholders to transition a shipment between different operational states. This endpoint is dynamic and validates the status against the system's predefined workflow constants.\n\n#### **⚙️ Internal Business Logic:**\n| Step | Action | Logic Implementation |\n| :--- | :--- | :--- |\n| **1. Order Lookup** | Retrieval | Fetches the `Order` entity using the provided ID. Returns **404** if not found. |\n| **2. Enum Parsing** | Dynamic Validation | Attempts to parse the `OrderState` string into the internal `OrderState` Enum. |\n| **3. Content Update** | Note Patching | If the `Notes` field is provided, it updates the existing order remarks. |\n| **4. Synchronization** | DB Update | Invokes `unitOfWork.Repository<Order>().Update` and persists changes. |\n\n#### **📋 Practical Usage Scenarios:**\n* **Merchant**: Updating a status to `CanceledByCustomer`.\n* **Representative**: Updating status to `Delivered` or `PostPoned`.\n* **Employee**: Correcting a status or adding administrative notes.\n\n> **Note:** Providing an invalid status string will result in a **400 BadRequest** error.",
+        "summary": "Update an order's state and notes",
+        "description": "Changes the state of an order and, optionally, its notes. `orderState` must be a valid state name. If `notes` is sent, it replaces the current notes.\n\nTypical use: a merchant sets `CanceledByCustomer`, a representative sets `Delivered` or `PostPoned`, an employee corrects a state or adds a note. The API does not check which role is making which change.\n\n**Access:** Admin, Merchant, Shipping Representative, or an Employee with the `Orders.Edit` permission.\n\n**Errors:**\n- 400: order not found, or the state name is not valid.",
         "operationId": "PutUpdateOrderStatus",
         "parameters": [
           {
@@ -2625,10 +2633,10 @@
     "/Orders/DeleteOrder/{id}": {
       "delete": {
         "tags": [
-          "2. Operations & Order Lifecycle"
+          "2. Orders"
         ],
-        "summary": "Perform a soft-delete on a specific shipment",
-        "description": "### 🗑️ Soft-Delete Mechanism\n\nThis endpoint implements a **Soft-Delete (Toggle)** pattern. Instead of removing the record from the database, it flips the `IsDeleted` flag. This ensures data auditability while removing the order from active operational views.\n\n#### **⚠️ Critical Business Constraints:**\n| Constraint | Logic | Action on Violation |\n| :--- | :--- | :--- |\n| **State Guard** | Orders can **ONLY** be deleted if they are in the `New` state. | Returns **400 BadRequest** |\n| **Workflow Lock** | Once an order is `Pendding` or `Delivered`, deletion is prohibited to maintain financial integrity. | Returns **400 BadRequest** |\n| **ID Validation** | System verifies the order exists before attempting the toggle. | Returns **404 NotFound** |\n\n#### **🔒 Internal Execution Flow:**\n1. **Existence Check**: Queries the repository by `{id}`. \n2. **Logic Gate**: Validates that `OrderState == OrderState.New`. \n3. **Flag Toggle**: Executes `order.IsDeleted = !order.IsDeleted` (Allowing for restoration if called again). \n4. **Persistence**: Commits the change via `unitOfWork.Save()`. \n\n> **Note:** This operation requires 'Delete' permissions and is restricted based on the user's role and ownership of the order.",
+        "summary": "Delete or restore an order",
+        "description": "Soft delete. The `IsDeleted` flag is flipped, so calling it again restores the order.\n\nOnly orders in the `New` state can be deleted.\n\n**Access:** Admin, Merchant, Shipping Representative, or an Employee with the `Orders.Delete` permission.\n\n**Errors:**\n- 404: order not found, or the order is not in the `New` state. Both cases return `404` with a message.",
         "operationId": "DeleteShipment",
         "parameters": [
           {
@@ -2789,10 +2797,10 @@
     "/Merchants/GetAll": {
       "get": {
         "tags": [
-          "3. Business Partners (Merchants & Reps)"
+          "3. Merchants & Representatives"
         ],
-        "summary": "Retrieve paginated list of merchants with detailed logistics settings",
-        "description": "### 🏢 Merchant Directory & Analytics\n\nThis endpoint provides a comprehensive view of all registered business partners (Merchants). It aggregates identity data from `AspNetUsers` with business-specific settings from the `Merchants` table.\n\n#### **⚙️ Data Aggregation Logic:**\n| Layer | Information Resolved |\n| :--- | :--- |\n| **Identity Layer** | Name, Email, Phone, Address, and Hiring (Start) Date. |\n| **Business Layer** | Store Name, Custom Pickup Fees, and Historical Rejection Rates. |\n| **Relationship Layer** | Assigned Branches and Merchant-specific City Price Overrides. |\n\n#### **🔒 Internal Execution Workflow:**\n1. **Filtering**: Applies `MerchantSpecification` for global search and status filtering (Active/Deleted). \n2. **Eager Loading**: Resolves navigation properties (via `Include`) to prevent N+1 queries for `MerchantSpecialPrices` and `UserBranches`. \n3. **DTO Mapping**: Flattens the complex entity graph into a clean, frontend-ready `MerchantDTO`. \n4. **Pagination**: Wraps results in a standard metadata envelope (`TotalCount`, `PageIndex`).\n\n> **Note:** Sorting can be applied by name, store name, or start date.",
+        "summary": "List merchants",
+        "description": "Returns a paginated list of merchants. Each merchant has the account details (name, email, phone, address, start date), store details (store name, special pickup fee, rejected order percentage), assigned branches and special city prices.\n\nYou can search, filter by active or deleted and sort by name, store name or start date.\n\n**Access:** Admin, or an Employee with the `Merchants.View` permission.",
         "operationId": "GetMerchantsList",
         "parameters": [
           {
@@ -3045,10 +3053,10 @@
     "/Merchants/Add": {
       "post": {
         "tags": [
-          "3. Business Partners (Merchants & Reps)"
+          "3. Merchants & Representatives"
         ],
-        "summary": "Onboard a new merchant with multi-entity synchronization",
-        "description": "### 🏗️ Merchant Onboarding Workflow\n\nThis endpoint manages the complex creation of a Merchant account. It utilizes a **Database Transaction** to ensure that either all components are created successfully or none at all (Atomicity).\n\n#### **⚙️ Transactional Steps:**\n1. **Identity Setup**: Creates a record in `AspNetUsers` with a generated unique `UserName` and encrypted password.\n2. **Role Assignment**: Automatically grants the `Merchant` role to the new user.\n3. **Domain Profile**: Creates the `Merchant` entity linked to the user ID containing store settings.\n4. **Branch Mapping**: Populates the `UserBranches` junction table with selected branch IDs.\n5. **Pricing Customization**: (Optional) Inserts custom rate overrides into the `MerchantSpecialPrice` table.\n\n#### **🛡️ Validation Gateways:**\n* **Uniqueness**: Rejects requests if the **Email** is already registered.\n* **Identity Integrity**: If `userManager.CreateAsync` fails (e.g., weak password), the entire transaction is rolled back.\n\n> **Success Note:** Returns a **201 Created** status with a confirmation message upon successful commit.",
+        "summary": "Add a merchant",
+        "description": "Creates a merchant account. It creates the user with the `Merchant` role, the merchant profile, the branch links and, if you send them, special prices for cities.\n\nEverything runs in one transaction. If any step fails (for example a weak password), nothing is saved. The email must not be used already.\n\n**Access:** Admin, or an Employee with the `Merchants.Create` permission.\n\n**Errors:**\n- 400: invalid body, email already used, or the account could not be created.\n- 201: merchant created.",
         "operationId": "PostCreateMerchant",
         "requestBody": {
           "content": {
@@ -3260,10 +3268,10 @@
     "/Merchants/Update": {
       "put": {
         "tags": [
-          "3. Business Partners (Merchants & Reps)"
+          "3. Merchants & Representatives"
         ],
-        "summary": "Synchronize and update merchant profile and settings",
-        "description": "### 🔄 Merchant Profile Synchronization\n\nUpdates an existing merchant's identity and logistics configuration. The endpoint employs a **Full-Sync Strategy** for related collections to ensure data consistency.\n\n#### **⚙️ Update Strategy per Layer:**\n| Layer | Strategy | Logic Implementation |\n| :--- | :--- | :--- |\n| **Identity (User)** | Partial Patch | Updates only non-null fields (Name, Email, Phone) via `UserManager`. |\n| **Business (Merchant)** | Direct Update | Modifies store name, rejection rates, and pickup fees. |\n| **Branches Mapping** | Replace Logic | **Deletes all** existing branch links and re-inserts the new provided list. |\n| **Price Overrides** | Replace Logic | **Flushes all** custom city prices and re-populates from the request. |\n\n#### **🔒 Transactional Integrity:**\n* **Atomicity**: All updates (User + Merchant + Branches + Prices) are wrapped in a single transaction. \n* **Rollback**: If any sub-operation fails (e.g., Identity validation error), all changes are reverted to the previous state.\n\n> **Note:** Providing an empty list for Branches or Special Prices will effectively clear all existing assignments.",
+        "summary": "Update a merchant",
+        "description": "Updates a merchant. Account fields (name, email, phone) change only when you send a value. Store settings are updated directly.\n\nBranches and special prices are replaced, not merged. The old list is deleted and the list in the request is saved. Sending an empty list clears them. All changes run in one transaction.\n\n**Access:** Admin, or an Employee with the `Merchants.Edit` permission.\n\n**Errors:**\n- 400: invalid body, merchant not found, or the update failed.",
         "operationId": "PutUpdateMerchant",
         "requestBody": {
           "content": {
@@ -3460,10 +3468,10 @@
     "/Merchants/Delete/{id}": {
       "delete": {
         "tags": [
-          "3. Business Partners (Merchants & Reps)"
+          "3. Merchants & Representatives"
         ],
-        "summary": "Toggle merchant account activation status (Soft-Delete)",
-        "description": "### 🛡️ Merchant Lifecycle Protection\n\nThis endpoint implements a **Toggle Soft-Delete** mechanism. Instead of permanent database removal, it flips the `IsDeleted` flag on the associated Identity User account.\n\n#### **⚙️ Operational Logic:**\n| Action | Implementation Details |\n| :--- | :--- |\n| **State Toggle** | If the account is active, it becomes 'Deleted'. If already 'Deleted', this action restores it. |\n| **Data Integrity** | Preserves all historical orders, branches, and special prices linked to the merchant for auditing. |\n| **Access Control** | Once `IsDeleted` is true, the merchant will be blocked from authenticating or creating new orders. |\n\n#### **🔒 Internal Execution Workflow:**\n1. **Entity Lookup**: Uses `MerchantSpecification` to retrieve the merchant and their linked `ApplicationUser`. \n2. **Flag Mutation**: Inverts the current value of `user.IsDeleted`. \n3. **Identity Sync**: Updates the user via `userManager.UpdateAsync` to ensure the change is reflected in the security store. \n4. **Consistency**: Triggers `unitOfWork.Save()` to finalize the state change.\n\n> **Note:** Successful execution returns a confirmation message, regardless of whether the state was toggled to 'Deleted' or 'Restored'.",
+        "summary": "Delete or restore a merchant",
+        "description": "Soft delete. The `IsDeleted` flag on the merchant's user account is flipped, so calling it again restores the merchant. Orders, branches and special prices are kept.\n\n**Access:** Admin, or an Employee with the `Merchants.Delete` permission.\n\n**Errors:**\n- 400: merchant not found or the update failed.",
         "operationId": "DeleteMerchantAccount",
         "parameters": [
           {
@@ -3588,10 +3596,10 @@
     "/Merchants/GetById/{id}": {
       "get": {
         "tags": [
-          "3. Business Partners (Merchants & Reps)"
+          "3. Merchants & Representatives"
         ],
-        "summary": "Fetch comprehensive merchant profile by ID",
-        "description": "### 🔍 Deep Merchant Inspection\n\nRetrieves a 360-degree view of a merchant's account by aggregating data from the identity system and core logistics modules.\n\n#### **⚙️ Data Composition & Sources:**\n| Section | Source Table | Information Resolved |\n| :--- | :--- | :--- |\n| **Identity Details** | `AspNetUsers` | Legal name, contact info, and hiring date. |\n| **Business Settings** | `Merchants` | Store branding, rejection rates, and custom pickup fees. |\n| **Network Access** | `UserBranches` | List of operational branches linked to the merchant. |\n| **Pricing Strategy** | `MerchantSpecialPrices` | City-specific delivery rate overrides. |\n\n#### **🔒 Internal Retrieval Workflow:**\n1. **Primary Lookup**: Uses `MerchantSpecification` to find the base merchant record. \n2. **Identity Sync**: Fetches the associated `ApplicationUser` via `UserManager`. \n3. **Relationship Mapping**: Resolves linked branches and filters the global `MerchantSpecialPrice` table specifically for this merchant. \n4. **Projection**: Maps the gathered entities into a unified `MerchantDTO` structure.\n\n> **Note:** If the ID is invalid or the merchant doesn't exist, a **404 Not Found** is returned.",
+        "summary": "Get a merchant by id",
+        "description": "Returns one merchant with account details, store settings, assigned branches and special city prices.\n\n**Access:** Admin, or an Employee with the `Merchants.View` permission.\n\n**Errors:**\n- 404: merchant not found.",
         "operationId": "GetMerchantDetailedProfile",
         "parameters": [
           {
@@ -3833,10 +3841,10 @@
     "/ShippingRepresentatives/GetAll": {
       "get": {
         "tags": [
-          "3. Business Partners (Merchants & Reps)"
+          "3. Merchants & Representatives"
         ],
-        "summary": "Retrieve a paginated list of shipping representatives with fleet details",
-        "description": "### 🚛 Fleet Management & Representative Directory\n\nThis endpoint provides access to the delivery personnel directory. It aggregates base identity data with specialized commission structures and assigned operational territories.\n\n#### **⚙️ Data Resolution Logic:**\n| Layer | Resolved Information |\n| :--- | :--- |\n| **Identity Layer** | Name, Contact (Email/Phone), Residential Address, and Hiring Date. |\n| **Logistics Layer** | Commission Format (`DiscountType`) and Financial Rate (`CompanyPercentage`). |\n| **Coverage Layer** | A collection of Governorate names assigned for delivery operations. |\n\n#### **🔒 Internal Execution Workflow:**\n1. **Parameter Binding**: Processes `ShippingRepresentativeParams` including search terms and regional filters. \n2. **Specification Pattern**: Uses `ShippingRepresentativeSpecification` to build dynamic queries with Eager Loading for `User` and `ShippingRepGovernorates`. \n3. **Projection**: Transforms internal entities into a clean `ShippingRepresentativeDTO`. \n4. **Pagination Wrapper**: Returns the results within a standard metadata envelope.\n\n> **Note:** The `PageSize` is strictly clamped to a maximum of 10 to ensure performance stability.",
+        "summary": "List shipping representatives",
+        "description": "Returns a paginated list of representatives. Each has account details, the commission settings (`DiscountType` and `CompanyPercentage`) and the names of the governorates they cover.\n\nThe maximum `PageSize` is 10.\n\n**Access:** Admin, or an Employee with the `ShippingRepresentatives.View` permission.",
         "operationId": "GetShippingRepsList",
         "parameters": [
           {
@@ -4065,10 +4073,10 @@
     "/ShippingRepresentatives/GetById/{id}": {
       "get": {
         "tags": [
-          "3. Business Partners (Merchants & Reps)"
+          "3. Merchants & Representatives"
         ],
-        "summary": "Fetch detailed profile of a shipping representative",
-        "description": "### 🔍 Representative Profile Inspection\n\nRetrieves a complete profile of a delivery personnel member by merging identity data with logistics-specific configurations.\n\n#### **⚙️ Information Architecture:**\n| Component | Source | Details Captured |\n| :--- | :--- | :--- |\n| **Core Identity** | `AspNetUsers` | Legal Name, Contact Info, Address, and Hiring Date. |\n| **Financial Logic** | `ShippigRepresentative` | Commission Type (`Fixed`/`Percentage`) and assigned rate. |\n| **Service Area** | `ShippingRepGovernorates` | List of geographical territories (Governorates) assigned to the representative. |\n\n#### **🔒 Internal Retrieval Workflow:**\n1. **Primary Search**: Invokes `ShippingRepresentativeSpecification` to locate the record using the Unique ID. \n2. **Relationship Resolution**: Executes Eager Loading for the `User` navigation property and the `Governorates` collection. \n3. **Data Flattening**: Transforms the multi-table result into a consolidated `ShippingRepresentativeDTO`.\n\n> **Note:** If the ID does not match any active or inactive representative, a **404 Not Found** response is returned.",
+        "summary": "Get a shipping representative by id",
+        "description": "Returns one representative with account details, commission settings and covered governorates.\n\n**Access:** Admin, or an Employee with the `ShippingRepresentatives.View` permission.\n\n**Errors:**\n- 404: representative not found.",
         "operationId": "GetShippingRepProfile",
         "parameters": [
           {
@@ -4232,10 +4240,10 @@
     "/ShippingRepresentatives/Add": {
       "post": {
         "tags": [
-          "3. Business Partners (Merchants & Reps)"
+          "3. Merchants & Representatives"
         ],
-        "summary": "Onboard a new delivery representative to the fleet",
-        "description": "### 🏗️ Representative Onboarding Lifecycle\n\nThis endpoint orchestrates the creation of a shipping representative account. It uses a **Database Transaction** to ensure a multi-step atomic operation involving identity, roles, and geographical assignments.\n\n#### **⚙️ Transactional Steps:**\n1. **Identity Provisioning**: Generates a unique `UserName` (handling collisions with a random suffix) and creates the `ApplicationUser` account.\n2. **Role Authorization**: Assigns the `ShippingRepresentative` security role for access control.\n3. **Logistics Profile**: Creates the core `ShippigRepresentative` record with commission settings (`DiscountType`/`CompanyPercentage`).\n4. **Territory Mapping**: Links the representative to multiple operational regions in the `ShippingRepGovernorate` junction table.\n\n#### **🛡️ Safety & Rollback Logic:**\n* **Atomicity**: If `userManager.CreateAsync` fails or any database error occurs during the governorate assignment, the transaction is **Rolled Back** immediately.\n* **Collision Handling**: Automatically appends a random numeric suffix to the `UserName` if a representative with the same name already exists.\n\n> **Note:** A successful commit returns a **201 Created** status, signaling the representative is now ready for order assignment.",
+        "summary": "Add a shipping representative",
+        "description": "Creates a representative account. It creates the user with the `ShippingRepresentative` role, the representative profile (`DiscountType`, `CompanyPercentage`) and the links to the governorates they cover.\n\nIf the generated username is already taken, a random number is added to it. Everything runs in one transaction, so a failed step saves nothing.\n\n**Access:** Admin, or an Employee with the `ShippingRepresentatives.Create` permission.\n\n**Errors:**\n- 400: invalid body or the account could not be created.\n- 201: representative created.",
         "operationId": "PostCreateShippingRep",
         "requestBody": {
           "content": {
@@ -4411,10 +4419,10 @@
     "/ShippingRepresentatives/Update": {
       "put": {
         "tags": [
-          "3. Business Partners (Merchants & Reps)"
+          "3. Merchants & Representatives"
         ],
-        "summary": "Update representative profile and territorial coverage",
-        "description": "### 🔄 Representative Synchronization Engine\n\nUpdates an existing shipping representative's identity and logistics configuration. The endpoint is designed to handle **Incremental Updates** for profile data and **Append-Only Logic** for regional coverage.\n\n#### **⚙️ Update Strategies:**\n| Layer | Strategy | Implementation Details |\n| :--- | :--- | :--- |\n| **Identity Layer** | Null-Coalescing | Only non-null fields (Name, Email, Phone, Address) are updated via `UserManager`. |\n| **Logistics Layer** | Direct Override | Updates `DiscountType` and `CompanyPercentage` if provided in the payload. |\n| **Territory Layer** | Non-Duplicate Append | Checks for existing `GovernorateIds` and adds only those not already linked to the representative. |\n\n#### **🔒 Transactional Integrity:**\n* **Full Rollback**: Uses `BeginTransactionAsync`. If identity update fails (e.g., Email conflict) or database save fails, all changes are reverted. \n* **Identity Sync**: Changes to core user data are synchronized with the Identity store before committing logistics changes.\n\n> **Note:** The `Id` field is mandatory to locate the representative record.",
+        "summary": "Update a shipping representative",
+        "description": "Updates a representative. `Id` is required. Account fields change only when you send a value. `DiscountType` and `CompanyPercentage` are updated if sent.\n\nGovernorates are only added: ids that are already linked are skipped, and nothing is removed. All changes run in one transaction.\n\n**Access:** Admin, or an Employee with the `ShippingRepresentatives.Edit` permission.\n\n**Errors:**\n- 400: invalid body, representative not found, or the update failed.",
         "operationId": "PutUpdateShippingRep",
         "requestBody": {
           "content": {
@@ -4590,10 +4598,10 @@
     "/ShippingRepresentatives/Delete/{id}": {
       "delete": {
         "tags": [
-          "3. Business Partners (Merchants & Reps)"
+          "3. Merchants & Representatives"
         ],
-        "summary": "Toggle representative activation status (Soft-Delete)",
-        "description": "### 🛡️ Fleet Availability Control\n\nThis endpoint performs a **Soft-Delete (Toggle)** on a shipping representative's account. It modifies the `IsDeleted` flag in the Identity store without removing the physical record.\n\n#### **⚙️ Operational Mechanics:**\n| Feature | Impact Details |\n| :--- | :--- |\n| **Status Toggle** | Inverts the current `IsDeleted` state. Can be used for both suspension and restoration. |\n| **Order Continuity** | Historical delivery records remain intact and linked to the representative for financial auditing. |\n| **Access Revocation** | When `IsDeleted` is true, the representative is blocked from using the mobile application or system dashboard. |\n\n#### **🔒 Internal Execution Workflow:**\n1. **Entity Retrieval**: Fetches the `ShippigRepresentative` and their linked `ApplicationUser` via `ShippingRepresentativeSpecification`. \n2. **State Mutation**: Flips the boolean value of `user.IsDeleted`. \n3. **Identity Synchronization**: Calls `userManager.UpdateAsync` to update the security metadata in the database. \n4. **Persistence**: Confirms changes through `unitOfWork.Save()`.\n\n> **Note:** If the operation fails during the Identity update (e.g., concurrency issues), a **400 BadRequest** with detailed errors is returned.",
+        "summary": "Delete or restore a shipping representative",
+        "description": "Soft delete. The `IsDeleted` flag on the representative's user account is flipped, so calling it again restores the representative. Past orders stay linked to them.\n\n**Access:** Admin, or an Employee with the `ShippingRepresentatives.Delete` permission.\n\n**Errors:**\n- 400: representative not found or the update failed.",
         "operationId": "DeleteShippingRepAccount",
         "parameters": [
           {
@@ -4718,10 +4726,10 @@
     "/Branches/GetAll": {
       "get": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Retrieve a paginated list of operational branches",
-        "description": "### 🏢 Operational Hub Management\n\nBranches serve as the physical sorting and dispatch centers in the shipping ecosystem. This endpoint allows stakeholders to browse and filter these strategic locations.\n\n#### **⚙️ Search & Filtering Capabilities:**\n* **Multi-Field Search**: Filter by branch name or specific physical location keywords.\n* **City-Based Isolation**: Use `CityId` to list hubs within a specific urban area.\n* **Audit Visibility**: Toggle between active and archived (soft-deleted) branches using `IsDeleted`.\n\n#### **📊 Data Composition:**\nThe response returns a flattened `GetBranchDTO` which includes:\n1. **Temporal Data**: `CreationDate` formatted as `yyyy-MM-dd` for UI consistency.\n2. **Geographic Link**: Resolves and displays the `CityName` directly from the linked City entity.\n\n#### **🛡️ Constraints & Validation:**\n* **Performance Clamping**: Page size is limited to **10 items** per request to maintain dashboard responsiveness.\n* **Unauthorized Access**: Returns **401/403** if the user lacks sufficient permissions or roles.",
+        "summary": "List branches",
+        "description": "Returns a paginated list of branches. You can search by name or location, filter by `CityId` and show deleted branches with `IsDeleted`. `CreationDate` is formatted as `yyyy-MM-dd` and the city name is included.\n\nThe maximum `PageSize` is 10.\n\n**Access:** Admin, Merchant, Shipping Representative, or an Employee with the `Branches.View` permission.\n\n**Errors:**\n- 400: invalid parameters.\n- 500: unexpected server error.",
         "operationId": "GetBranchesList",
         "parameters": [
           {
@@ -4938,10 +4946,10 @@
     "/Branches/GetById/{id}": {
       "get": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Fetch detailed information of a specific hub",
-        "description": "### 🔍 Hub Detail Resolution\n\nRetrieves full operational details for a single branch. This includes physical location and the associated city name, flattened for easy display.\n\n#### **⚙️ Response Architecture:**\n* **Temporal Formatting**: The `CreationDate` is string-formatted as `yyyy-MM-dd` for direct UI binding.\n* **Relational Resolve**: Dynamically joins with the `Cities` table to provide the `CityName` instead of just an ID.\n\n#### **⚠️ Error Handling (Plain Text Response):**\nThis endpoint returns raw text messages instead of JSON objects for errors:\n| Status | Scenario | Sample Message |\n| :--- | :--- | :--- |\n| **400** | ID is zero or negative. | `Invalid branch ID` |\n| **404** | ID doesn't exist. | `Branch with ID {id} not found` |\n| **500** | System failure. | `An error occurred while retrieving branch...` |\n\n> **Note:** Useful for administrative panels when editing branch details or assigning personnel to a specific hub.",
+        "summary": "Get a branch by id",
+        "description": "Returns one branch with its location, creation date and city name.\n\n**Access:** Admin, Merchant, Shipping Representative, or an Employee with the `Branches.View` permission.\n\n**Errors:**\n- 400: id is zero or negative (`Invalid branch ID`).\n- 404: branch not found.\n- 500: unexpected server error.\n\nErrors are plain text.",
         "operationId": "GetBranchDetails",
         "parameters": [
           {
@@ -5093,10 +5101,10 @@
     "/Branches/Create": {
       "post": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Establish a new operational branch",
-        "description": "### 🏗️ Hub Infrastructure Deployment\n\nRegisters a new physical sorting center in the logistics network. This hub will be responsible for handling all shipments within its assigned city.\n\n#### **✅ Success Response (200 OK):**\nReturns a plain text confirmation message: `Branch '{Name}' created successfully`.\n\n#### **⚠️ Failure Scenarios (400 BadRequest):**\nThe API returns a raw string message for the following:\n1. **City Not Found**: If the provided `CityId` does not exist in the database.\n2. **Null Data**: If the request body is empty.\n3. **Validation Error**: If `Name` or `Location` fields fail string length or requirement constraints.\n\n#### **🔒 Business Logic:**\n* **Timestamping**: The system automatically captures the current date/time as the `CreationDate`.\n* **Lifecycle**: Branches are initialized in an active state (`IsDeleted = false`).",
+        "summary": "Create a branch",
+        "description": "Creates a branch in an existing city. The creation date is set automatically and the branch starts as active.\n\nOn success the response is a text message: `Branch '{Name}' created successfully`.\n\n**Access:** Admin, or an Employee with the `Branches.Create` permission.\n\n**Errors:**\n- 400: city not found, empty body, or `Name` or `Location` is invalid.\n- 500: unexpected server error.\n\nErrors are plain text.",
         "operationId": "PostCreateBranch",
         "requestBody": {
           "content": {
@@ -5227,10 +5235,10 @@
     "/Branches/Update/{id}": {
       "put": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Modify branch details (Partial Update)",
-        "description": "### 🔄 Hub Configuration Update\n\nUpdates an existing branch's details. This endpoint supports **Partial Updates**, meaning only the fields you provide will be changed.\n\n#### **⚙️ Update Mechanics:**\n* **Name & Location**: Only updated if the string is not null or empty.\n* **City Binding**: Only updated if `CityId` is provided and greater than 0.\n* **Immutable Data**: The `CreationDate` remains untouched to preserve historical records.\n\n#### **⚠️ Failure & Error Handling (Plain Text):**\nReturns a raw string message for errors:\n| Status | Scenario | Sample Message |\n| :--- | :--- | :--- |\n| **400** | ID is zero or negative. | `Invalid branch ID` |\n| **400** | Business Logic Failure. | `Branch with id {id} not found` |\n| **400** | Validation Exception. | `Validation error: {message}` |\n\n> **Context:** Useful for re-locating hubs or renaming branches without affecting their operational history.",
+        "summary": "Update a branch",
+        "description": "Partial update. `Name` and `Location` change only if you send a non-empty value. `CityId` changes only if it is greater than 0. The creation date never changes.\n\n**Access:** Admin, or an Employee with the `Branches.Edit` permission.\n\n**Errors:**\n- 400: id is zero or negative, branch not found, or a validation error.\n\nErrors are plain text.",
         "operationId": "PutUpdateBranch",
         "parameters": [
           {
@@ -5375,10 +5383,10 @@
     "/Branches/Delete/{id}": {
       "delete": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Toggle branch activation status (Soft-Delete)",
-        "description": "### 🛡️ Operational Continuity Protection\n\nThis endpoint performs a **Soft-Delete (Toggle)**. It does not remove the branch from the database but instead flips the `IsDeleted` status.\n\n#### **⚙️ Toggle Logic:**\n* **Deactivation**: If the branch is active, it will be marked as deleted (hidden from sorting/selection).\n* **Restoration**: If the branch was already deleted, calling this again will restore it to an active state.\n\n#### **⚠️ Failure Scenarios (Plain Text):**\n| Status | Scenario | Sample Message |\n| :--- | :--- | :--- |\n| **400** | ID is zero or negative. | `Invalid branch ID` |\n| **404** | Branch ID doesn't exist. | `Branch with id {id} not found` |\n| **500** | System Error. | `An error occurred while deleting branch...` |\n\n> **Note:** This is critical for data integrity, as branches may have historical links to delivered shipments.",
+        "summary": "Delete or restore a branch",
+        "description": "Soft delete. The `IsDeleted` flag is flipped, so calling it again restores the branch. Orders that point to the branch are not affected.\n\n**Access:** Admin, or an Employee with the `Branches.Delete` permission.\n\n**Errors:**\n- 400: id is zero or negative.\n- 404: branch not found.\n- 500: unexpected server error.\n\nErrors are plain text.",
         "operationId": "DeleteBranchStatus",
         "parameters": [
           {
@@ -5509,10 +5517,10 @@
     "/ChargeTypes/GetAll": {
       "get": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Retrieve a list of delivery speed tiers and pricing",
-        "description": "### ⏱️ Shipping Speed & Cost Configuration\n\nThis endpoint manages the different service levels available for shipping. Each 'Charge Type' defines a delivery window and an associated premium price.\n\n#### **⚙️ Search & Range Filtering:**\n* **Price Range**: Filter tiers by their `ExtraPrice` (Min/Max).\n* **Duration Range**: Search for services based on the number of delivery days (`MinDays`/`MaxDays`).\n* **Status Filtering**: Filter by `IsDeleted` to see active or archived service tiers.\n\n#### **📊 Operational Logic:**\n* **Premium Calculation**: The `ExtraPrice` is added to the base city-to-city shipping cost during order creation.\n* **Performance**: The list is paginated, allowing up to **100 records** per page to cover all possible service variations.\n\n#### **⚠️ Error Handling (Plain Text):**\nReturns a raw string message for the following:\n| Status | Scenario | Sample Message |\n| :--- | :--- | :--- |\n| **400** | Invalid parameters or null request. | `Invalid charge type parameters` |\n| **400** | Model validation failure. | `Validation error: {message}` |\n| **500** | Unexpected system failure. | `An unexpected error occurred...` |\n\n> **Context:** Essential for populating 'Delivery Speed' dropdowns in the Merchant checkout portal.",
+        "summary": "List charge types",
+        "description": "Returns the delivery speed levels (charge types). Each has a name, an `ExtraPrice` and a number of days (`NumOfDay`).\n\nFilters: price range (`ExtraPrice` min and max), duration range (`MinDays` and `MaxDays`) and `IsDeleted`. The maximum `PageSize` is 100.\n\n**Access:** Admin, Merchant, Shipping Representative, or an Employee with the `ChargeTypes.View` permission.\n\n**Errors:**\n- 400: invalid parameters or validation error.\n- 500: unexpected server error.\n\nErrors are plain text.",
         "operationId": "GetChargeTypesList",
         "parameters": [
           {
@@ -5740,10 +5748,10 @@
     "/ChargeTypes/GetById/{id}": {
       "get": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Fetch specific shipping tier details",
-        "description": "### 🔍 Precision Logistics Configuration Lookup\n\nRetrieves the granular metadata of a specific delivery tier. This endpoint is a **Critical Dependency** for order validation engines and checkout interfaces, as it provides the specific financial and temporal constants required to calculate delivery expectations.\n\n#### **⚙️ Strategic Data Points:**\n* **Cost Premium (`ExtraPrice`)**: The absolute monetary value to be added to the base shipping rate. This is the key variable in the final invoice calculation.\n* **Time Commitment (`NumOfDay`)**: Defines the service level agreement (SLA) for delivery, used by front-end applications to display 'Expected Arrival' dates to the end-user.\n\n#### **🛡️ Response & Reliability Matrix:**\nThis endpoint ensures deterministic behavior by returning raw string messages for all failure states to facilitate rapid error parsing:\n\n| Status | Scenario | Technical Reason | Output Format |\n| :--- | :--- | :--- | :--- |\n| **200 OK** | Success | Entity found and mapped. | `ChargeTypeDTO (JSON)` |\n| **400 Bad** | Invalid Input | ID provided is non-positive (<= 0). | `Plain Text String` |\n| **404 Not** | Missing Record | ID does not exist in the active or archived set. | `Plain Text String` |\n| **500 Err** | Infrastructure | Database connection or mapping exception. | `Plain Text String` |\n\n> **Implementation Note:** This data is often cached on the client side to minimize redundant network calls during high-traffic checkout sessions.",
+        "summary": "Get a charge type by id",
+        "description": "Returns one charge type: name, `ExtraPrice` and `NumOfDay`.\n\n**Access:** Admin, Merchant, Shipping Representative, or an Employee with the `ChargeTypes.View` permission.\n\n**Errors:**\n- 400: id is zero or negative.\n- 404: charge type not found.\n- 500: unexpected server error.\n\nErrors are plain text.",
         "operationId": "GetChargeTypeDetails",
         "parameters": [
           {
@@ -5880,10 +5888,10 @@
     "/ChargeTypes/Create": {
       "post": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Define a new shipping service level",
-        "description": "### 🏗️ Service Catalog Expansion\n\nThis endpoint registers a new delivery tier within the logistics framework. Each Charge Type act as a unique product offering that balances **Delivery Speed** against **Service Premium**.\n\n#### **🛡️ Critical Business Rules:**\n* **Uniqueness Constraint**: The system performs a case-insensitive check on the `Name`. Duplicate service names are rejected to prevent configuration ambiguity.\n* **Financial Sanity**: `ExtraPrice` and `NumOfDay` must be greater than zero. The system rejects free or zero-day services through this specific portal.\n\n#### **🔒 Internal Execution Workflow:**\n1. **Validation Phase**: Checks `ModelState` and ensures the payload is not null. \n2. **Conflict Detection**: Queries the repository using an `Any()` specification to ensure name uniqueness. \n3. **State Management**: New tiers are automatically set to an active state (`IsDeleted = false`). \n\n#### **⚠️ Failure Matrix (Plain Text Responses):**\n| Status | Scenario | Reason | Output |\n| :--- | :--- | :--- | :--- |\n| **400 Bad** | Data Validation | Missing Name or Negative Values. | `Validation error: {msg}` |\n| **400 Bad** | Logic Conflict | Service name already exists. | `Charge type '{name}' already exists` |\n| **500 Err** | Infrastructure | Database persistence failure. | `An error occurred while creating...` |\n\n> **Note:** Successful creation returns a **200 OK** with a confirmation string. This tier becomes immediately available for order assignment.",
+        "summary": "Create a charge type",
+        "description": "Creates a delivery speed level. The name must be unique (the check ignores case). `ExtraPrice` and `NumOfDay` must be greater than zero. The new charge type is active. Its `ExtraPrice` is added to the fee of every order that uses it.\n\nOn success the response is a text message.\n\n**Access:** Admin, or an Employee with the `ChargeTypes.Create` permission.\n\n**Errors:**\n- 400: missing name, a value of zero or less, or the name already exists.\n- 500: unexpected server error.\n\nErrors are plain text.",
         "operationId": "PostCreateChargeType",
         "requestBody": {
           "content": {
@@ -6002,10 +6010,10 @@
     "/ChargeTypes/Update/{id}": {
       "put": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Modify shipping tier pricing or duration",
-        "description": "### 🔄 Dynamic Service Level Adjustment\n\nUpdates the operational parameters of an existing shipping tier. This endpoint implements a **Smart Delta Update** logic, ensuring that only explicitly provided and valid data is persisted.\n\n#### **⚙️ Update Mechanics & Guardrails:**\n* **Textual Integrity**: The `Name` is only modified if a non-empty string is provided.\n* **Numeric Safety**: For `ExtraPrice` and `NumOfDay`, the system interprets values **<= 0** as a signal to **retain the current database value**. This prevents accidental zeroing of financial data.\n* **Nullable Types**: Fields set to `null` in the payload are ignored during the mapping phase.\n\n#### **🛡️ Reliability Matrix (Plain Text Responses):**\n| Status | Scenario | Reason | Output |\n| :--- | :--- | :--- | :--- |\n| **200 OK** | Success | Entity properties synchronized. | `'{name}' updated successfully` |\n| **400 Bad** | Validation | ModelState failure or negative ID. | `Invalid charge type ID` |\n| **400 Bad** | Missing Entity | ID does not exist in the system. | `Charge type with id {id} not found` |\n| **500 Err** | System | Transaction or DB mapping failure. | `An error occurred while updating...` |\n\n> **Warning:** Changes to `ExtraPrice` will reflect immediately on all new orders created after the update, but will not affect already 'Placed' orders.",
+        "summary": "Update a charge type",
+        "description": "Partial update. `Name` changes only if you send a non-empty value. For `ExtraPrice` and `NumOfDay`, a value of 0 or less (or `null`) keeps the current value.\n\nA new price applies to orders created afterwards. Existing orders keep their price.\n\n**Access:** Admin, or an Employee with the `ChargeTypes.Edit` permission.\n\n**Errors:**\n- 400: invalid id, charge type not found, or validation error.\n- 500: unexpected server error.\n\nErrors are plain text.",
         "operationId": "PutUpdateChargeType",
         "parameters": [
           {
@@ -6141,10 +6149,10 @@
     "/ChargeTypes/Delete/{id}": {
       "delete": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Toggle charge type availability (Soft-Delete)",
-        "description": "### 🛡️ Financial Data Preservation\n\nPerforms a **Soft-Delete (State Toggle)** on a specific shipping tier. This endpoint is designed to prevent data corruption in historical order records while allowing administrators to retire service levels.\n\n#### **⚙️ Operational Logic:**\n* **Toggle Behavior**: If the tier is active, it becomes 'Deleted' (hidden from new orders). If it's already 'Deleted', this action restores it to the active catalog.\n* **Integrity Lock**: Since many orders are linked to these tiers for pricing, a **Hard Delete** is prohibited to maintain audit trails.\n\n#### **⚠️ Failure Matrix (Plain Text Responses):**\n| Status | Scenario | Reason | Output |\n| :--- | :--- | :--- | :--- |\n| **200 OK** | Success | Status inverted successfully. | `'Charge type {name} deleted successfully'` |\n| **400 Bad** | Validation | Provided ID is non-positive. | `'Invalid charge type ID'` |\n| **404 Not** | Missing | ID does not exist in the database. | `'Charge type with id {id} not found'` |\n| **500 Err** | System | Internal transaction failure. | `'An error occurred while deleting...'` |\n\n> **Tip:** Use this to temporarily disable a shipping tier (e.g., suspending 'Next Day Delivery' during peak holidays).",
+        "summary": "Delete or restore a charge type",
+        "description": "Soft delete. The `IsDeleted` flag is flipped, so calling it again restores the charge type. Use it to take a delivery level out of use without losing the orders that reference it.\n\n**Access:** Admin, or an Employee with the `ChargeTypes.Delete` permission.\n\n**Errors:**\n- 400: id is zero or negative.\n- 404: charge type not found.\n- 500: unexpected server error.\n\nErrors are plain text.",
         "operationId": "DeleteChargeTypeStatus",
         "parameters": [
           {
@@ -6263,10 +6271,10 @@
     "/Cities/GetAll": {
       "get": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Retrieve a paginated list of cities with pricing data",
-        "description": "### 🏙️ City-Level Logistics & Pricing\n\nThis endpoint provides a detailed directory of cities. It serves as the primary source for resolving default shipping costs based on the customer's location.\n\n#### **⚙️ Advanced Filtering Engine:**\n* **Regional Filtering**: Use `GovernorateId` to isolate cities within a specific state/region.\n* **Price Range Search**: Filter cities based on their financial impact using `MinChargePrice` and `MaxChargePrice` parameters.\n* **Dynamic Sorting**: Order results by name or price to optimize selection UI.\n\n#### **📊 Data Composition:**\nEach record aggregates data from:\n1. **Core City Data**: Basic name and ID.\n2. **Logistics Engine**: Default `ChargePrice` and `PickUpPrice`.\n3. **Geographic Link**: Resolves the parent `GovernorateName` through eager loading.\n\n#### **🛡️ Validation Constraints:**\n* **Pagination**: `PageIndex` and `PageSize` must be strictly greater than 0.\n* **Performance**: Page size is automatically clamped to a maximum of 20 to ensure sub-second response times.\n\n> **Note:** Merchants and Representatives use this data to calculate total order amounts during the checkout process.",
+        "summary": "List cities",
+        "description": "Returns a paginated list of cities with their `ChargePrice`, `PickUpPrice` and governorate name.\n\nFilters: `Search`, `GovernorateId`, charge price range (`MinChargePrice`, `MaxChargePrice`), pickup price range (`MinPickUpPrice`, `MaxPickUpPrice`) and `IsDeleted`. `PageIndex` and `PageSize` must be at least 1. The maximum `PageSize` is 20.\n\n**Access:** Admin, Merchant, Shipping Representative, or an Employee with the `Cities.View` permission.\n\n**Errors:**\n- 400: invalid paging values.\n- 500: unexpected server error.",
         "operationId": "GetCitiesList",
         "parameters": [
           {
@@ -6520,10 +6528,10 @@
     "/Cities/GetCityById/{id}": {
       "get": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Fetch comprehensive city details and logistics pricing",
-        "description": "### 🔍 Deep City Inspection\n\nRetrieves full details for a specific city, including its financial configuration and geographic parentage. This is a critical endpoint for verifying delivery costs before order placement.\n\n#### **⚙️ Data Resolution Logic:**\n| Information | Source Table | Resolution Method |\n| :--- | :--- | :--- |\n| **City Identity** | `Cities` | Direct ID lookup. |\n| **Pricing Model** | `Cities` | Retrieves `ChargePrice` and `PickUpPrice`. |\n| **Parent Region** | `Governorates` | **Eager Loading** via `CitySpecification` to fetch `Governorate.Name`. |\n\n#### **🔒 Internal Retrieval Workflow:**\n1. **Input Shielding**: Blocks IDs <= 0 with a **400 BadRequest**. \n2. **Specification Dispatch**: Invokes `CitySpecification` to perform a single optimized query with `Include(c => c.Governorate)`. \n3. **DTO Projection**: Flattens the complex entity graph into a clean `CityDTO`.\n\n> **Note:** If the city is marked as `IsDeleted`, it will still be returned if requested by ID for historical audit purposes.",
+        "summary": "Get a city by id",
+        "description": "Returns one city with its prices and governorate name. A deleted city is still returned when you ask for it by id.\n\n**Access:** Admin, Merchant, Shipping Representative, or an Employee with the `Cities.View` permission.\n\n**Errors:**\n- 400: id is zero or negative.\n- 404: city not found.\n- 500: unexpected server error.",
         "operationId": "GetCityDetails",
         "parameters": [
           {
@@ -6664,10 +6672,10 @@
     "/Cities/CreateCity": {
       "post": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Define a new city with specific logistics pricing",
-        "description": "### 🏗️ Geographic & Financial Onboarding\n\nAdds a new city to the logistics network. This operation establishes the default pricing model for all orders originating from or destined to this specific location.\n\n#### **⚠️ Validation Guardrails (400 BadRequest):**\n* **Financial Sanity**: `ChargePrice` and `PickUpPrice` cannot be negative values.\n* **Identity Integrity**: The `GovernorateId` must reference an existing record in the `Governorates` table.\n* **String Constraints**: City `Name` must be unique (within the business logic) and not exceed 100 characters.\n\n#### **🔒 Internal Persistence Workflow:**\n1. **Validation Layer**: Checks `ModelState` and explicit business rules (positive pricing). \n2. **Relational Check**: The Service queries the `Governorate` repository to verify parent existence before insertion. \n3. **State Initialization**: Automatically sets `IsDeleted` to `false`. \n4. **Commit**: Finalizes the record in the `Cities` table and returns a success manifest.\n\n> **Note:** Successful creation returns a **201 Created** status. This city will immediately appear in lookup dropdowns for merchants.",
+        "summary": "Create a city",
+        "description": "Creates a city in an existing governorate. `ChargePrice` and `PickUpPrice` cannot be negative. The name is required, must be unique and can be at most 100 characters. The new city is active.\n\n**Access:** Admin, or an Employee with the `Cities.Create` permission.\n\n**Errors:**\n- 400: negative price, unknown governorate or invalid name.\n- 201: city created.\n- 500: unexpected server error.",
         "operationId": "PostCreateCity",
         "requestBody": {
           "content": {
@@ -6819,10 +6827,10 @@
     "/Cities/Edit": {
       "put": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Update city properties or financial configuration",
-        "description": "### 🔄 Dynamic Patching & Pricing Adjustment\n\nModifies an existing city record. This endpoint employs a **Partial Update Strategy**, allowing you to change specific fields without providing the entire object state.\n\n#### **⚙️ Update Mechanics:**\n| Field | Strategy | Behavior |\n| :--- | :--- | :--- |\n| **Name** | Null-Check | Updates only if a non-empty string is provided. |\n| **Prices** | HasValue-Check | Updates `ChargePrice` or `PickUpPrice` only if they are explicitly sent. |\n| **Governorate** | Relational Sync | If `GovernorateId` changes, the system verifies the new parent exists before re-linking. |\n\n#### **🛡️ Validation & Safety (400 BadRequest):**\n* **Zero/Negative Check**: Rejects any pricing values less than 0.\n* **Existence Check**: If the city ID does not exist, a **404 NotFound** is returned.\n* **Whitespace Guard**: Prevents updating names to empty strings or spaces.\n\n#### **🔒 Transactional Flow:**\n1. **Identity Phase**: Locates the city via `GetById`. \n2. **Mutation Phase**: Applies changes only to fields present in the request (`HasValue`). \n3. **Relational Phase**: (Optional) Validates and switches the parent Governorate if requested. \n4. **Persistence**: Finalizes through `unitOfWork.Save()`.\n\n> **Note:** To maintain the current value of a field, simply omit it from the JSON body or set it to `null`.",
+        "summary": "Update a city",
+        "description": "Partial update. `Name` changes only if you send a non-empty value. `ChargePrice` and `PickUpPrice` change only if you send them, and cannot be negative. If you change `GovernorateId`, the new governorate must exist.\n\n**Access:** Admin, or an Employee with the `Cities.Edit` permission.\n\n**Errors:**\n- 400: negative price, empty name or unknown governorate.\n- 404: city not found.\n- 500: unexpected server error.",
         "operationId": "PutUpdateCity",
         "requestBody": {
           "content": {
@@ -7012,10 +7020,10 @@
     "/Cities/DeleteCity/{id}": {
       "delete": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Toggle city activation status (Soft-Delete)",
-        "description": "### 🛡️ Logistics Integrity Guard\n\nPerforms a **Soft-Delete (Toggle)** on a specific city. This ensures that historical orders and active branches linked to this city remain consistent in the database.\n\n#### **⚙️ Operational Behavior:**\n* **State Inversion**: If the city is active, it becomes 'Deleted' (hidden from new orders). If already 'Deleted', this action restores it.\n* **Audit Preservation**: Keeps all financial and delivery manifests intact for future reporting.\n\n#### **⚠️ Failure Scenarios & Errors:**\n| Status | Scenario | Response Object |\n| :--- | :--- | :--- |\n| **400 BadRequest** | ID is zero or negative. | `{ \"message\": \"Invalid city ID\" }` |\n| **404 NotFound** | City ID does not exist. | `{ \"message\": \"City with id {id} not found\" }` |\n| **500 Error** | Database connection issue. | `{ \"message\": \"An error occurred...\", \"error\": \"...\" }` |\n\n> **Tip:** Use this endpoint to temporarily suspend shipping to a specific city during holidays or operational maintenance.",
+        "summary": "Delete or restore a city",
+        "description": "Soft delete. The `IsDeleted` flag is flipped, so calling it again restores the city. Old orders and branches that use the city are not affected.\n\n**Access:** Admin, or an Employee with the `Cities.Delete` permission.\n\n**Errors:**\n- 400: id is zero or negative.\n- 404: city not found.\n- 500: unexpected server error.\n\nError bodies are JSON with a `message` field.",
         "operationId": "DeleteCityStatus",
         "parameters": [
           {
@@ -7176,10 +7184,10 @@
     "/Governorates/GetAll": {
       "get": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Retrieve a paginated list of all governorates",
-        "description": "### 🌍 Geographic Foundations\n\nGovernorates represent the top-level administrative divisions in the system. This endpoint allows all primary stakeholders to browse available delivery regions.\n\n#### **⚙️ Features & Capabilities:**\n* **Full-Text Search**: Filter regions by partial name matches using the `Search` parameter.\n* **Soft-Delete Filtering**: Toggle between active and archived regions using the `IsDeleted` flag.\n* **Performance Optimized**: Results are paginated and clamped to a maximum of 100 records per request to ensure low latency.\n\n#### **🛡️ Validation Rules (400 BadRequest):**\nThe request will fail if:\n1. `PageIndex` or `PageSize` is less than 1.\n2. Invalid sorting parameters are provided.\n\n> **Context:** These governorates serve as the parent entities for all Cities and Branches in the logistics chain.",
+        "summary": "List governorates",
+        "description": "Returns a paginated list of governorates. You can search by name, show deleted ones with `IsDeleted` and sort. `PageIndex` and `PageSize` must be at least 1. The maximum `PageSize` is 100.\n\n**Access:** Admin, Merchant, Shipping Representative, or an Employee with the `Governorates.View` permission.\n\n**Errors:**\n- 400: invalid paging or sort values.\n- 500: unexpected server error.",
         "operationId": "GetGovernoratesList",
         "parameters": [
           {
@@ -7390,10 +7398,10 @@
     "/Governorates/GetById/{id}": {
       "get": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Fetch detailed information of a single governorate",
-        "description": "### 🔍 Regional Anchor Lookup\n\nRetrieves the unique record for a specific governorate. In the logistics hierarchy, this ID is critical as it acts as the parent reference for associated cities and shipping zones.\n\n#### **⚙️ Execution Workflow:**\n1. **Input Shielding**: Validates that the `{id}` is a positive integer (> 0). \n2. **Specification Dispatch**: Utilizes `GovernorateSpecification` to encapsulate the query logic, ensuring high performance and decoupling. \n3. **Entity-to-DTO Projection**: Transforms the internal domain entity into a clean `GovernorateDTO` for secure data exposure.\n\n#### **🛡️ Response Matrix:**\n| Status | Scenario | Output Content |\n| :--- | :--- | :--- |\n| **200 OK** | ID matches a record. | Complete `GovernorateDTO` object. |\n| **400 BadRequest** | ID is <= 0. | Error message: 'Invalid governorate ID'. |\n| **404 NotFound** | ID does not exist in DB. | Error message: 'Governorate with ID {id} not found'. |\n\n> **Note:** This endpoint is accessible to all internal roles as it is fundamental for address selection in orders.",
+        "summary": "Get a governorate by id",
+        "description": "Returns one governorate.\n\n**Access:** Admin, Merchant, Shipping Representative, or an Employee with the `Governorates.View` permission.\n\n**Errors:**\n- 400: id is zero or negative.\n- 404: governorate not found.\n- 500: unexpected server error.",
         "operationId": "GetGovernorateDetails",
         "parameters": [
           {
@@ -7525,10 +7533,10 @@
     "/Governorates/Create": {
       "post": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Define a new geographical region (Governorate)",
-        "description": "### 🏗️ Territory Expansion Logic\n\nAdds a new top-level administrative region to the system. This is a foundational operation that enables the subsequent definition of Cities and Branches within this region.\n\n#### **📝 Input Validation Rules:**\n* **Mandatory Name**: The `Name` field cannot be null, empty, or consist only of whitespace.\n* **Length Constraint**: Name must adhere to the defined `StringLength` (Max 100 characters).\n\n#### **🔒 Internal Business Workflow:**\n1. **State Initialization**: Newly created governorates are automatically set to `IsDeleted = false` by default.\n2. **Identity Generation**: The system assigns a unique integer ID upon successful persistence in the database.\n3. **Relational Readiness**: Once committed, this region becomes instantly available as a parent reference for new City entities.\n\n#### **🛡️ Authorization Context:**\n> **Restricted Access**: This operation is limited to **System Administrators** to ensure centralized control over the logistics network expansion.",
+        "summary": "Create a governorate",
+        "description": "Creates a governorate. `Name` is required and can be at most 100 characters. The new governorate is active.\n\n**Access:** Admin, or an Employee with the `Governorates.Create` permission.\n\n**Errors:**\n- 400: invalid name.\n- 201: governorate created.\n- 500: unexpected server error.",
         "operationId": "PostCreateGovernorate",
         "requestBody": {
           "content": {
@@ -7671,10 +7679,10 @@
     "/Governorates/Update/{id}": {
       "put": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Modify an existing governorate's properties",
-        "description": "### 🔄 Master Data Synchronization\n\nUpdates the details of an existing governorate. This operation ensures data consistency across the geographic hierarchy.\n\n#### **⚠️ Critical Validation Rules (400 BadRequest):**\nThe request must satisfy the following security and integrity checks:\n* **ID Integrity**: The `{id}` in the URL **must exactly match** the `Id` inside the JSON body.\n* **Data Presence**: The `Name` cannot be empty or consist solely of whitespace.\n* **Existence**: If the ID is valid but doesn't exist in the database, a **404 NotFound** is returned.\n\n#### **⚙️ Update Logic:**\n1. **Partial Update**: The system only updates the `Name` if a non-empty string is provided.\n2. **Identity Preservation**: The primary key (Id) remains immutable to protect relational integrity with Cities and Branches.\n\n> **Note:** Changes here will be reflected globally across all shipping addresses linked to this region.",
+        "summary": "Update a governorate",
+        "description": "Changes the name of a governorate. The `{id}` in the URL must match the `Id` in the body. The name is only changed if you send a non-empty value.\n\n**Access:** Admin, or an Employee with the `Governorates.Edit` permission.\n\n**Errors:**\n- 400: ids do not match or the name is empty.\n- 404: governorate not found.\n- 500: unexpected server error.",
         "operationId": "PutUpdateGovernorate",
         "parameters": [
           {
@@ -7869,10 +7877,10 @@
     "/Governorates/Delete/{id}": {
       "delete": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Toggle governorate activation status (Soft-Delete)",
-        "description": "### 🛡️ Regional Lifecycle Protection\n\nThis endpoint implements a **Toggle Soft-Delete** mechanism. Instead of permanent removal, it flips the `IsDeleted` flag of the governorate.\n\n#### **⚙️ Operational Logic:**\n| Action | Implementation Details |\n| :--- | :--- |\n| **State Toggle** | If active, it marks as 'Deleted'. If already 'Deleted', it restores the record. |\n| **Data Integrity** | Prevents breaking foreign key constraints with existing Orders, Cities, or Branches. |\n| **Visibility** | Soft-deleted governorates are typically filtered out from client-side dropdowns. |\n\n#### **🔒 Internal Execution Workflow:**\n1. **Lookup**: Fetches the entity using the provided `{id}`. \n2. **Inversion**: Sets `IsDeleted = !IsDeleted`. \n3. **Persistence**: Updates the record and commits the change via `unitOfWork.Save()`. \n\n> **Note:** Successful execution returns a confirmation message containing the governorate name.",
+        "summary": "Delete or restore a governorate",
+        "description": "Soft delete. The `IsDeleted` flag is flipped, so calling it again restores the governorate. Cities, branches and orders that use it are not affected. The response is a message with the governorate name.\n\n**Access:** Admin, or an Employee with the `Governorates.Delete` permission.\n\n**Errors:**\n- 400: id is zero or negative.\n- 404: governorate not found.\n- 500: unexpected server error.",
         "operationId": "DeleteGovernorateStatus",
         "parameters": [
           {
@@ -7998,10 +8006,10 @@
     "/RejectedReasons/GetAll": {
       "get": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Retrieve a paginated list of delivery failure reasons",
-        "description": "### 🚫 Standardized Rejection Catalog\n\nThis endpoint provides the master list of reasons used to justify delivery failures or order rejections. It acts as the **Data Authority** for the shipping representative's mobile application.\n\n#### **⚙️ Query & Search Logic:**\n* **Full-Text Search**: Use the `Search` parameter to query within the reason strings (e.g., 'Refused').\n* **State Filtering**: Toggle `IsDeleted` to see legacy reasons or only current active ones.\n* **Sorting Tier**: Order results by text or ID to maintain a consistent UI layout.\n\n#### **📊 Performance & Pagination:**\n* **Bulk Retrieval**: Supports a high `PageSize` (up to **100**) to allow admin panels to load the entire configuration at once.\n* **Zero-Lag Architecture**: Uses optimized specifications to count and fetch records in parallel.\n\n#### **⚠️ Failure Matrix (Plain Text):**\n| Status | Scenario | Response Body |\n| :--- | :--- | :--- |\n| **400 BadRequest** | Null or malformed params. | `'Invalid rejected reason parameters'` |\n| **500 Internal** | Database/Service failure. | `'An unexpected error occurred...'` |\n\n> **Business Context:** These reasons are mandatory for any order transitioning to 'Failed' or 'Rejected' status.",
+        "summary": "List rejection reasons",
+        "description": "Returns a paginated list of the reasons used when a delivery is rejected or fails. You can search the text, show deleted reasons with `IsDeleted` and sort. The maximum `PageSize` is 100.\n\n**Access:** Public. No token needed. (The authorization attributes are commented out in the code.)\n\n**Errors:**\n- 400: invalid parameters.\n- 500: unexpected server error.\n\nErrors are plain text.",
         "operationId": "GetRejectedReasonsList",
         "parameters": [
           {
@@ -8167,16 +8175,17 @@
             "label": "TypeScript (fetch)",
             "source": "// GET /RejectedReasons/GetAll\ninterface 0, Culture=neutral, PublicKeyToken=null]] {\n  pageSize?: number;\n  pageIndex?: number;\n  totalCount?: number;\n  data?: RejectedReasonDTO[] | null;\n}\n\ninterface RejectedReasonDTO {\n  id?: number;\n  text?: string | null;\n  isDeleted?: boolean | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getRejectedReasonsList(Search?: string, IsDeleted?: boolean, Sort?: string, PageIndex?: number, PageSize?: number, token: string): Promise<0, Culture=neutral, PublicKeyToken=null]]> {\n  const query = new URLSearchParams();\n  if (Search !== undefined) query.set('Search', String(Search));\n  if (IsDeleted !== undefined) query.set('IsDeleted', String(IsDeleted));\n  if (Sort !== undefined) query.set('Sort', String(Sort));\n  if (PageIndex !== undefined) query.set('PageIndex', String(PageIndex));\n  if (PageSize !== undefined) query.set('PageSize', String(PageSize));\n  const res = await fetch(`${BASE_URL}/RejectedReasons/GetAll?${query}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=null]];\n}\n\n// Usage\nconst result = await getRejectedReasonsList('<your-jwt>');\nconsole.log(result);"
           }
-        ]
+        ],
+        "security": []
       }
     },
     "/RejectedReasons/GetRejectedReasonById/{id}": {
       "get": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Fetch a specific rejection reason by its ID",
-        "description": "### 🔍 Deep Reason Inspection\n\nRetrieves the full metadata of a single rejection reason. This is a **Lookup Dependency** used primarily in order history logs and customer service dashboards to explain why a specific delivery failed.\n\n#### **⚙️ Data Resolution Logic:**\n* **Entity Lookup**: Performs a direct primary key search in the `RejectedReasons` table.\n* **Mapping**: Projects the database entity into a clean `RejectedReasonDTO` for the UI.\n\n#### **🛡️ Response & Failure Matrix (Plain Text):**\n| Status | Scenario | Technical Reason | Output |\n| :--- | :--- | :--- | :--- |\n| **200 OK** | Success | Reason found and mapped. | `RejectedReasonDTO (JSON)` |\n| **400 Bad** | Invalid Input | ID is non-positive (<= 0). | `'Invalid rejected reason ID'` |\n| **404 Not** | Missing | ID doesn't exist in the system. | `'Rejected reason with ID {id} not found'` |\n| **500 Err** | Infrastructure | Exception during DB execution. | `'An unexpected error occurred...'` |\n\n> **Business Context:** Crucial for 'Order Return' workflows where the specific rejection text must be displayed to the Merchant.",
+        "summary": "Get a rejection reason by id",
+        "description": "Returns one rejection reason.\n\n**Access:** Public. No token needed.\n\n**Errors:**\n- 400: id is zero or negative.\n- 404: reason not found.\n- 500: unexpected server error.\n\nErrors are plain text.",
         "operationId": "GetRejectedReasonDetails",
         "parameters": [
           {
@@ -8301,16 +8310,17 @@
             "label": "TypeScript (fetch)",
             "source": "// GET /RejectedReasons/GetRejectedReasonById/{id}\ninterface RejectedReasonDTO {\n  id?: number;\n  text?: string | null;\n  isDeleted?: boolean | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getRejectedReasonDetails(id: number, token: string): Promise<RejectedReasonDTO> {\n  const res = await fetch(`${BASE_URL}/RejectedReasons/GetRejectedReasonById/${id}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as RejectedReasonDTO;\n}\n\n// Usage\nconst result = await getRejectedReasonDetails(1, '<your-jwt>');\nconsole.log(result);"
           }
-        ]
+        ],
+        "security": []
       }
     },
     "/RejectedReasons/CreateRejectedReason": {
       "post": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Register a new delivery rejection reason",
-        "description": "### 🏗️ Rejection Catalog Onboarding\n\nAdds a new standardized reason to the system's rejection library. This text is **Mission Critical** as it provides the legal and operational justification for returning a shipment to the merchant.\n\n#### **🛡️ Validation Guardrails:**\n* **Text Length**: Must be provided and cannot exceed **500 characters** to ensure compatibility with mobile UI layouts.\n* **ModelState Validation**: Automatically triggers a **400 BadRequest** if the text is missing or exceeds length limits.\n\n#### **📊 Tactical Workflow:**\n1. **Input Shielding**: Checks if the `CreateRejectedReasonDTO` is valid.\n2. **Auto-Initialization**: New reasons are created with `IsDeleted = false` by default.\n3. **Persistence**: Saves the record and returns a success manifest string.\n\n#### **⚠️ Failure Matrix (Plain Text):**\n| Status | Scenario | Technical Reason | Output |\n| :--- | :--- | :--- | :--- |\n| **200 OK** | Success | Reason added to the catalog. | `'Rejected reason created successfully'` |\n| **400 Bad** | Model Error | Text is null or exceeds 500 chars. | `ModelState Error (JSON)` |\n| **400 Bad** | Logic Error | Service failed to persist data. | `'Error creating rejected reason: {msg}'` |\n| **500 Err** | System | Database or mapping exception. | `'An unexpected error occurred...'` |\n\n> **Best Practice:** Keep the text concise and professional, as merchants will see this on their 'Returned Orders' reports.",
+        "summary": "Create a rejection reason",
+        "description": "Adds a rejection reason. The text is required and can be at most 500 characters. The new reason is active. On success the response is a text message.\n\n**Access:** Public. No token needed.\n\n**Errors:**\n- 400: text is missing or too long, or saving failed.\n- 500: unexpected server error.",
         "operationId": "PostCreateRejectedReason",
         "requestBody": {
           "content": {
@@ -8417,16 +8427,17 @@
             "label": "TypeScript (fetch)",
             "source": "// POST /RejectedReasons/CreateRejectedReason\ninterface CreateRejectedReasonDTO {\n  text: string;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function postCreateRejectedReason(body: CreateRejectedReasonDTO, token: string): Promise<string> {\n  const res = await fetch(`${BASE_URL}/RejectedReasons/CreateRejectedReason`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as string;\n}\n\n// Usage\nconst result = await postCreateRejectedReason({\n  \"text\": \"Customer's phone is switched off\"\n}, '<your-jwt>');\nconsole.log(result);"
           }
-        ]
+        ],
+        "security": []
       }
     },
     "/RejectedReasons/UpdateRejectedReason/{id}": {
       "put": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Modify an existing rejection reason text",
-        "description": "### 🔄 Service Content Refinement\n\nUpdates the descriptive text of a specific rejection reason. This endpoint utilizes a **Conditional Update Strategy** to ensure data persistence integrity.\n\n#### **⚙️ Update Mechanics:**\n* **Textual Delta**: The `Text` property is only overwritten if the provided string is not null or empty. \n* **Identifier Binding**: The `id` in the URL must match the target record in the database.\n\n#### **🛡️ Reliability & Response Matrix:**\n| Status | Scenario | Technical Reason | Output |\n| :--- | :--- | :--- | :--- |\n| **200 OK** | Success | Text updated in the catalog. | `'Rejected reason updated successfully'` |\n| **400 Bad** | Validation | Text exceeds 500 characters. | `ModelState Error (JSON)` |\n| **400 Bad** | Missing | ID does not exist in the database. | `'Rejected reason with id {id} not found'` |\n| **500 Err** | Infrastructure | Database update transaction failed. | `'Error updating rejected reason: {msg}'` |\n\n> **Note:** Updating a reason affects all historical records linked to this ID in the reports. Use with caution for significant meaning changes.",
+        "summary": "Update a rejection reason",
+        "description": "Changes the text of a reason. The text is only changed if you send a non-empty value. It can be at most 500 characters. The change shows everywhere the reason is used.\n\n**Access:** Public. No token needed.\n\n**Errors:**\n- 400: text too long or reason not found.\n- 500: unexpected server error.",
         "operationId": "PutUpdateRejectedReason",
         "parameters": [
           {
@@ -8550,16 +8561,17 @@
             "label": "TypeScript (fetch)",
             "source": "// PUT /RejectedReasons/UpdateRejectedReason/{id}\ninterface RejectedReasonDTO {\n  id?: number;\n  text?: string | null;\n  isDeleted?: boolean | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function putUpdateRejectedReason(id: number, body: RejectedReasonDTO, token: string): Promise<string> {\n  const res = await fetch(`${BASE_URL}/RejectedReasons/UpdateRejectedReason/${id}`, {\n    method: 'PUT',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as string;\n}\n\n// Usage\nconst result = await putUpdateRejectedReason(1, {\n  \"id\": 5,\n  \"text\": \"Updated: Recipient's phone is unreachable after 3 attempts\",\n  \"isDeleted\": false\n}, '<your-jwt>');\nconsole.log(result);"
           }
-        ]
+        ],
+        "security": []
       }
     },
     "/RejectedReasons/DeleteRejectedReason/{id}": {
       "delete": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Permanently remove a rejection reason",
-        "description": "### ⚠️ Permanent Data Erasure (Hard Delete)\n\nThis endpoint performs a **Physical Delete** of the specified rejection reason from the database. Unlike soft-delete, this action is irreversible.\n\n#### **🚫 Operational Constraints:**\n* **Referential Integrity**: If this reason ID is currently linked to any historical 'Rejected' or 'Returned' orders, the database may throw a **Foreign Key Constraint** error (500).\n* **Audit Impact**: Deleting a reason will remove the descriptive context from any associated reporting logs that rely on direct joins.\n\n#### **🛡️ Response Matrix (Plain Text):**\n| Status | Scenario | Technical Reason | Output |\n| :--- | :--- | :--- | :--- |\n| **200 OK** | Success | Record purged from the database. | `'Rejected reason deleted successfully'` |\n| **404 Not** | Missing | ID does not exist in the catalog. | `'Rejected reason with id {id} not found'` |\n| **500 Err** | Infrastructure | Foreign key conflict or DB failure. | `'Error deleting rejected reason: {msg}'` |\n\n> **Recommendation:** It is highly advised to use this only for correcting data entry errors. For retiring valid reasons, consider implementing a Soft-Delete instead.",
+        "summary": "Delete a rejection reason",
+        "description": "Deletes the reason from the database. This is a real delete and cannot be undone. If orders still use the reason, the database can refuse and the call returns a 500 error.\n\n**Access:** Public. No token needed.\n\n**Errors:**\n- 404: reason not found.\n- 500: database error, for example the reason is still in use.",
         "operationId": "DeleteRejectedReasonRecord",
         "parameters": [
           {
@@ -8649,16 +8661,17 @@
             "label": "TypeScript (fetch)",
             "source": "// DELETE /RejectedReasons/DeleteRejectedReason/{id}\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function deleteRejectedReasonRecord(id: number, token: string): Promise<string> {\n  const res = await fetch(`${BASE_URL}/RejectedReasons/DeleteRejectedReason/${id}`, {\n    method: 'DELETE',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as string;\n}\n\n// Usage\nconst result = await deleteRejectedReasonRecord(1, '<your-jwt>');\nconsole.log(result);"
           }
-        ]
+        ],
+        "security": []
       }
     },
     "/Standard/Update/{id}": {
       "put": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Modify global shipping pricing and weight rules",
-        "description": "### ⚖️ Global Pricing Calibration\n\nUpdates the core mathematical constants used for order cost calculation. This endpoint supports **Delta Updates**, meaning only the fields you provide will be modified.\n\n#### **⚙️ Operational Logic:**\n* **Weight Threshold**: Adjusting `StandardWeight` redefines the 'Free/Base Weight' for all new orders.\n* **Extra KG Rate**: `KGprice` determines the penalty fee for overweight shipments.\n* **Rural Surcharge**: `VillagePrice` sets the fixed overhead for remote area deliveries.\n\n#### **🛡️ Validation & Persistence:**\n* **Null Safety**: Fields sent as `null` are ignored, preserving existing values in the database.\n* **Data Integrity**: Uses `standard.Id` to ensure the correct configuration record is targeted.\n\n#### **⚠️ Failure Matrix (Plain Text):**\n| Status | Scenario | Format |\n| :--- | :--- | :--- |\n| **200 OK** | Standards successfully synchronized. | `'Standard updated successfully'` |\n| **400 Bad** | Provided ID does not exist or invalid numeric data. | `'Standard with id {id} not found'` |\n| **500 Err** | Infrastructure or Database write failure. | `'Error updating standard: {msg}'` |\n\n> **Warning:** Changes here affect the pricing of ALL orders created after this update. Existing orders retain their original calculated costs.",
+        "summary": "Update the global pricing settings",
+        "description": "Updates the settings used in the fee calculation. Fields you send as `null` or leave out keep their value.\n\n- `StandardWeight`: the weight included in the base fee.\n- `KGprice`: the price for each extra kg above that weight.\n- `VillagePrice`: the fixed fee for deliveries to villages.\n\nNew orders use the new values. Existing orders keep the fee they were created with.\n\n**Access:** Admin, or an Employee with the `Settings.Edit` permission.\n\n**Errors:**\n- 400: settings record not found, or invalid values.\n- 500: unexpected server error.",
         "operationId": "PutUpdateShippingStandard",
         "parameters": [
           {
@@ -8788,10 +8801,10 @@
     "/Standard/GetSetting": {
       "get": {
         "tags": [
-          "4. System Configuration"
+          "4. Setup & Pricing Data"
         ],
-        "summary": "Retrieve global pricing and weight configuration",
-        "description": "### 📋 Global Logistics Configuration\n\nFetches the active shipping standards that govern cost calculations across the entire platform. This is a **Shared Reference** used by Admins, Merchants, and Couriers.\n\n#### **⚙️ Key Configuration Points:**\n* **Base Weight**: The standard weight (KG) included in the initial shipping fee.\n* **Overweight Penalty**: The cost per extra KG beyond the base limit.\n* **Rural Surcharge**: Extra fees applied for deliveries outside urban centers.\n\n#### **👥 Multi-Role Utility:**\n* **Admin**: For auditing and reviewing current pricing policies.\n* **Merchant**: For estimating shipping costs before dispatching orders.\n* **Representative**: For validating weight-based charges during pickup.\n\n#### **⚠️ Response Matrix (Plain Text & JSON):**\n| Status | Scenario | Format |\n| :--- | :--- | :--- |\n| **200 OK** | Configuration found and returned. | `List<StandardDTO> (JSON)` |\n| **404 Not** | Standards table is empty or record not found. | `'No standards found' (String)` |\n| **500 Err** | Infrastructure or Database connectivity failure. | `'Error retrieving standards: {msg}' (String)` |\n",
+        "summary": "Get the global pricing settings",
+        "description": "Returns the global settings used in the fee calculation: `StandardWeight`, `KGprice` and `VillagePrice`. The response is a list.\n\n**Access:** Admin, Merchant, Shipping Representative, or an Employee with the `Settings.View` permission.\n\n**Errors:**\n- 404: no settings found.\n- 500: unexpected server error.",
         "operationId": "GetShippingStandards",
         "responses": {
           "200": {
@@ -8909,10 +8922,10 @@
     "/Dashboard": {
       "get": {
         "tags": [
-          "5. Administrative Control & Analytics"
+          "5. Staff, Groups & Dashboard"
         ],
-        "summary": "Generate real-time administrative and financial analytics",
-        "description": "### 📊 Business Intelligence Engine\n\nThis endpoint functions as the central nervous system for the dashboard. It calculates **Time-Series Data** and **Performance KPIs** by comparing the current month's performance against the previous period.\n\n#### **⚙️ Analytical Components:**\n* **Trend Analysis**: Fields prefixed with `Change` (e.g., `ChangeEfficiency`) represent the delta between the current and previous month, used for rendering 'Up/Down' trend indicators.\n* **State Distribution**: A categorical breakdown of all orders, perfectly structured for **Donut/Pie charts**.\n* **Financial Metrics**: Aggregates revenue and average shipping costs to monitor profitability.\n* **Annual Performance**: A 12-month percentage distribution for line chart visualization.\n\n#### **👤 Contextual Filtering:**\n* **Global View**: If `userId` is null, it returns system-wide stats (Admin view).\n* **Scoped View**: If `userId` is provided, the analytics are filtered specifically for that **Merchant** or **Shipping Representative**.\n\n#### **⚠️ Reliability Matrix:**\n| Status | Scenario | Format |\n| :--- | :--- | :--- |\n| **200 OK** | Full analytics payload calculated. | `DashboardSummaryDTO (JSON)` |\n| **500 Err** | Failure in complex aggregation or DB timeout. | `Plain Text String` |\n\n> **Note:** Calculation is based on `UTC` time. Data includes all non-deleted orders linked to the user context.",
+        "summary": "Get dashboard statistics",
+        "description": "Returns the numbers for the dashboard: totals, revenue and average shipping cost, the order count by state (for pie charts), a 12-month distribution (for line charts) and efficiency figures.\n\nFields that start with `Change` compare this month with the previous month.\n\nWithout `userId` the numbers cover the whole system. With the id of a merchant or representative, they cover that user only. Dates use UTC. Deleted orders are not counted.\n\n**Access:** Public. No token needed. (There is no `[Authorize]` attribute on this endpoint.)\n\n**Errors:**\n- 500: unexpected server error. The body is plain text.",
         "operationId": "GetDashboardAnalytics",
         "parameters": [
           {
@@ -9070,16 +9083,17 @@
             "label": "TypeScript (fetch)",
             "source": "// GET /Dashboard\ninterface DashboardSummaryDTO {\n  assignedOrders?: number;\n  completedOrders?: number;\n  pendingOrders?: number;\n  efficiencyRate?: number;\n  changeAssigned?: number;\n  changeCompleted?: number;\n  changePending?: number;\n  changeEfficiency?: number;\n  totalOrders?: number;\n  totalRevenue?: number;\n  averageWeight?: number;\n  averageChargePrice?: number;\n  ordersByState?: Record<string, unknown> | null;\n  ordersByPaymentType?: Record<string, unknown> | null;\n  monthlyPerformance?: Record<string, unknown> | null;\n  orderStatusDistributionTotal?: number;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getDashboardAnalytics(userId?: string, token: string): Promise<DashboardSummaryDTO> {\n  const query = new URLSearchParams();\n  if (userId !== undefined) query.set('userId', String(userId));\n  const res = await fetch(`${BASE_URL}/Dashboard?${query}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as DashboardSummaryDTO;\n}\n\n// Usage\nconst result = await getDashboardAnalytics('<your-jwt>');\nconsole.log(result);"
           }
-        ]
+        ],
+        "security": []
       }
     },
     "/Employees/GetAll": {
       "get": {
         "tags": [
-          "5. Administrative Control & Analytics"
+          "5. Staff, Groups & Dashboard"
         ],
-        "summary": "Paginated retrieval of system administrative staff",
-        "description": "### 🛡️ Administrative Identity & Access Management\n\nProvides a high-level overview of all users with 'Employee' roles. This endpoint integrates data from **Identity Management**, **Branch Associations**, and **Permission Groups**.\n\n#### **⚙️ Advanced Filtering Capabilities:**\n* **Global Search**: Scans through `Name`, `Email`, `PhoneNumber`, and `Address` for matching keywords.\n* **State Management**: Use `IsActive` to filter between currently operational staff and those who have been soft-deleted/deactivated.\n\n#### **🏗️ Data Architecture & Relationships:**\n* **Branch Scope**: Every employee is mapped to one or more **Branches**. This relationship determines which shipments the employee can view in other modules.\n* **Permission Mapping**: The `Permission` field represents the **Security Group (Role)** name. This dictates the `Permission` Claims injected into the user's JWT token.\n\n#### **⚠️ Error & Response Protocol:**\n| Status | Scenario | Format |\n| :--- | :--- | :--- |\n| **200 OK** | Success. Returns paginated DTOs with nested Branch objects. | `PaginationResponse<EmployeeDTO>` |\n| **400 Bad** | Application-level exception caught in `try-catch`. | `Object { Message: string }` |\n| **401 Unauth** | Missing or invalid Bearer Token. | `Empty / Default` |\n| **403 Forbid** | User lacks `Employees.View` permission or correct Role. | `Empty / Default` |\n| **500 Err** | Infrastructure failure (Database connection/Identity crash). | `Object { Message: string }` |\n\n> **Performance Note:** PageSize is strictly clamped to **10 records** per request to optimize server memory during complex identity joins.",
+        "summary": "List employees",
+        "description": "Returns a paginated list of employees. Each has account details, the assigned branches and `Permission`, which is the name of the employee's group.\n\n`Search` looks in name, email, phone and address. `IsActive` separates active employees from deactivated ones. The maximum `PageSize` is 10.\n\n**Access:** Admin, or an Employee with the `Employees.View` permission.\n\n**Errors:**\n- 400: error while loading. The body is `{ Message }`.\n- 401: missing or invalid token.\n- 403: no permission.",
         "operationId": "GetEmployeesList",
         "parameters": [
           {
@@ -9305,10 +9319,10 @@
     "/Employees/Add": {
       "post": {
         "tags": [
-          "5. Administrative Control & Analytics"
+          "5. Staff, Groups & Dashboard"
         ],
-        "summary": "Onboard a new administrative staff member",
-        "description": "### 🏗️ Atomic Administrative Onboarding\n\nThis endpoint executes a **Multi-Stage Database Transaction** to create a fully operational system user. It bridges Identity Security with Logistics Operations.\n\n#### **⚙️ Internal Execution Workflow:**\n1. **Identity Creation**: Registers the user in the `AspNetUsers` table with a secure password.\n2. **Role Assignment**: Automatically grants the `Employee` role to the user.\n3. **Operational Linking**: Maps the user to one or more physical **Branches** via the `UserBranches` table.\n4. **Dynamic Claims Injection**: Fetches all modules associated with the selected `GroupId` and injects them as **JWT Permission Claims**.\n\n#### **🛡️ Security & Integrity Guardrails:**\n* **Transactional Safety**: If any step fails (e.g., Branch ID doesn't exist), the entire process is **Rolled Back** to prevent 'Ghost Users'.\n* **Unique Constraint**: The system enforces unique emails and auto-generates a unique `UserName` if a conflict occurs.\n* **Mandatory Assets**: A `GroupId` and at least one `BranchId` are strictly required to proceed.\n\n#### **⚠️ Response & Failure Matrix:**\n| Status | Scenario | Format |\n| :--- | :--- | :--- |\n| **201 Created** | Employee, Roles, Branches, and Claims successfully provisioned. | `Object { Message: string }` |\n| **400 Bad** | Validation failure (Missing fields) or Logic error (Email exists). | `Object { Message: string }` |\n| **500 Err** | Identity Framework crash or Transaction failure. | `Object { Message: string }` |\n\n> **Note:** Successful creation returns a `201 Created` status with the location header pointing to the list of employees.",
+        "summary": "Add an employee",
+        "description": "Creates an employee. It creates the user with the `Employee` role, links the user to the branches and copies the permissions of the chosen group into the user's claims. `GroupId` and at least one `BranchId` are required.\n\nThe email must be unique. A unique username is generated if needed. Everything runs in one transaction.\n\n**Access:** Admin, or an Employee with the `Employees.Create` permission.\n\n**Errors:**\n- 400: missing fields, email already used, or unknown group or branch.\n- 201: employee created.\n\nResponse bodies are JSON with a `Message` field.",
         "operationId": "PostAddEmployee",
         "requestBody": {
           "content": {
@@ -9448,10 +9462,10 @@
     "/Employees/Update": {
       "put": {
         "tags": [
-          "5. Administrative Control & Analytics"
+          "5. Staff, Groups & Dashboard"
         ],
-        "summary": "Update employee profile and re-sync permissions",
-        "description": "### 🔄 Dynamic Permission & Operational Re-sync\n\nUpdates an employee's administrative profile. This endpoint is **Highly Sensitive** because it triggers an immediate re-calculation of the user's security context.\n\n#### **⚙️ Smart Sync Mechanics:**\n* **Claim Rotation**: If the `GroupId` is changed, the system **Purges all old Permission Claims** and injects the new group's permissions into the Identity database.\n* **Branch Override**: Providing `BranchIds` will completely replace the previous associations in the `UserBranches` table with the new list.\n\n#### **🛡️ Atomic Transaction Guard:**\nThe update runs within a **Database Transaction**. If the Identity update fails or branch mapping hits a conflict, the system performs a **Full Rollback** to maintain data consistency.\n\n#### **⚠️ Response Matrix:**\n| Status | Scenario | Format |\n| :--- | :--- | :--- |\n| **200 OK** | Success. User, Branches, and Claims are synchronized. | `String Message` |\n| **400 Bad** | Model invalid, ID missing, or User/Employee not found. | `Object { Message: string }` |\n| **500 Err** | Identity Framework Update failure or DB deadlock. | `Object { Message: string }` |\n\n> **Important Note:** Upon a successful `GroupId` change, the employee may need to re-authenticate (Login again) to receive the updated JWT with new Claims.",
+        "summary": "Update an employee",
+        "description": "Updates an employee's profile. If `GroupId` changes, the old permission claims are removed and the new group's claims are saved. If `BranchIds` is sent, it replaces the current branch list. Everything runs in one transaction.\n\nThe employee has to log in again to get a token with the new permissions.\n\n**Access:** Admin, or an Employee with the `Employees.Edit` permission.\n\n**Errors:**\n- 400: invalid body, or the employee was not found.",
         "operationId": "PutUpdateEmployee",
         "requestBody": {
           "content": {
@@ -9591,10 +9605,10 @@
     "/Employees/Delete/{id}": {
       "delete": {
         "tags": [
-          "5. Administrative Control & Analytics"
+          "5. Staff, Groups & Dashboard"
         ],
-        "summary": "Deactivate or Restore employee access (Soft-Delete)",
-        "description": "### 🛡️ Identity Preservation & Access Control\n\nPerforms a **Soft-Delete (Toggle)** on the employee's Identity account. This ensures that historical data (Orders, Financial Transactions) remains intact while preventing system access.\n\n#### **⚙️ Operational Mechanics:**\n* **State Inversion**: Flipping the `IsDeleted` flag. If the employee was active, they are deactivated; if they were deleted, this action restores them.\n* **Access Revocation**: A deactivated employee will be rejected by the Identity Authentication middleware during login attempts.\n\n#### **🏗️ Data Integrity:**\nThe employee's mappings in `UserBranches` and their assigned `Group` remain saved, allowing for an immediate 'Recovery' without re-configuring their profile.\n\n#### **⚠️ Response Matrix:**\n| Status | Scenario | Format |\n| :--- | :--- | :--- |\n| **200 OK** | Success. Identity status toggled. | `String Message` |\n| **400 Bad** | Invalid ID format or Employee/User not found. | `Object { Message: string }` |\n| **500 Err** | Infrastructure failure or Identity database lock. | `Object { Message: string }` |\n\n> **Note:** To permanently remove an employee and purge their data, a Database Administrator must perform a manual purge. This API does not support Hard-Delete.",
+        "summary": "Deactivate or restore an employee",
+        "description": "Soft delete. The `IsDeleted` flag on the user is flipped, so calling it again restores the employee. Branch links and the group are kept.\n\nThe API has no hard delete for employees.\n\n**Access:** Admin, or an Employee with the `Employees.Delete` permission.\n\n**Errors:**\n- 400: invalid id, or the employee was not found.",
         "operationId": "DeleteEmployeeStatus",
         "parameters": [
           {
@@ -9689,10 +9703,10 @@
     "/Employees/GetById/{id}": {
       "get": {
         "tags": [
-          "5. Administrative Control & Analytics"
+          "5. Staff, Groups & Dashboard"
         ],
-        "summary": "Fetch a complete employee profile by ID",
-        "description": "### 🔍 Granular Identity & Operational Insight\n\nRetrieves a detailed snapshot of an administrative employee. This endpoint merges **Identity Profile Data** with **Logistics Assignments** to provide a 360-degree view of the user.\n\n#### **⚙️ Data Composition:**\n* **Identity Details**: Personal info like `Email`, `PhoneNumber`, and `HiringDate` (CreationDate).\n* **Operational Scope**: A nested list of all **Branches** the employee is assigned to, used for populating multi-select dropdowns in edit forms.\n* **Security Context**: The `Permission` field returns the assigned **Group Name**, which defines the user's access level in the system.\n\n#### **🛡️ Retrieval Logic:**\nThe system validates the ID against both the `Employees` table and the `AspNetUsers` identity store to ensure a consistent record is returned.\n\n#### **⚠️ Response Matrix:**\n| Status | Scenario | Format |\n| :--- | :--- | :--- |\n| **200 OK** | Full profile retrieved successfully. | `EmployeeDTO (JSON)` |\n| **404 Not** | ID does not exist in Identity or Employee records. | `Object { Message: string }` |\n| **500 Err** | Database connection failure or Identity provider crash. | `Object { Message: string }` |\n\n> **Note:** The `id` parameter must be the Identity User's **GUID**.",
+        "summary": "Get an employee by id",
+        "description": "Returns one employee with account details, assigned branches and `Permission` (the group name). `id` is the user's id (a GUID).\n\n**Access:** Admin, or an Employee with the `Employees.View` permission.\n\n**Errors:**\n- 404: employee not found.",
         "operationId": "GetEmployeeDetails",
         "parameters": [
           {
@@ -9868,10 +9882,10 @@
     "/Group/GetAll": {
       "get": {
         "tags": [
-          "5. Administrative Control & Analytics"
+          "5. Staff, Groups & Dashboard"
         ],
-        "summary": "Browse all security and permission groups",
-        "description": "### 🔐 Access Control Catalog\n\nRetrieves a paginated collection of security groups defined in the system. These groups serve as **Role Templates** that aggregate specific module permissions.\n\n#### **⚙️ Advanced Filtering & Sorting:**\n* **Temporal Filtering**: Use `FromDate` and `ToDate` to find groups created during specific configuration sprints.\n* **Keyword Search**: Filters by group name (e.g., 'Finance', 'Logistics').\n* **Pagination Control**: Optimized for administrative tables with a default page size of **100 records**.\n\n#### **📊 Contextual Usage:**\nThis list is typically used in the **Employee Creation/Update** forms to assign a security tier to a new staff member.\n\n#### **⚠️ Failure Matrix (Plain Text):**\n| Status | Scenario | Format |\n| :--- | :--- | :--- |\n| **200 OK** | Groups fetched and paginated successfully. | `PaginationResponse<GroupDTO>` |\n| **400 Bad** | Application-level exception or invalid sort parameter. | `'Error retrieving groups: {msg}'` |\n| **500 Err** | Critical infrastructure or DB connectivity issue. | `'Error retrieving groups: {msg}'` |\n\n> **Tip:** Use the `Sort` parameter with values like `name_asc` or `date_desc` to organize your management table.",
+        "summary": "List permission groups",
+        "description": "Returns a paginated list of permission groups. You can search by name, filter by creation date (`FromDate`, `ToDate`) and sort, for example `name_asc` or `date_desc`. The default page size is 100.\n\nThe list is used when you create or update an employee.\n\n**Access:** Admin, or an Employee with the `Permissions.View` permission.\n\n**Errors:**\n- 400: error while loading, or an invalid sort value.\n\nErrors are plain text.",
         "operationId": "GetPermissionGroupsList",
         "parameters": [
           {
@@ -10074,10 +10088,10 @@
     "/Group/GetById/{id}": {
       "get": {
         "tags": [
-          "5. Administrative Control & Analytics"
+          "5. Staff, Groups & Dashboard"
         ],
-        "summary": "Fetch a group's full permission matrix",
-        "description": "### 🔍 Granular Security Mapping\n\nRetrieves the complete configuration of a security group, specifically its **Module-to-Permission Mapping**. This is the primary data source for Role-Based Access Control (RBAC) management interfaces.\n\n#### **⚙️ Data Architecture:**\n* **Permissions Matrix**: Returned as a `Dictionary<string, List<int>>` where:\n  * **Key**: The logical name of the system Module (e.g., 'Orders', 'Users').\n  * **Value**: A list of integer IDs representing the active permissions (mapped to the `Permission` Enum).\n\n#### **🏗️ UI Implementation Guide:**\nDevelopers should use this matrix to pre-check the corresponding 'Checkboxes' in the permissions grid when a user opens the 'Edit Group' modal.\n\n#### **⚠️ Failure Matrix (Plain Text):**\n| Status | Scenario | Format |\n| :--- | :--- | :--- |\n| **200 OK** | Success. Returns ID, Name, and Permissions Matrix. | `GroupPermissionsDTO (JSON)` |\n| **400 Bad** | Managed Exception during data retrieval. | `'Error retrieving group: {msg}'` |\n| **404 Not** | Provided ID does not exist in the Database. | `'Group with ID {id} not found'` |\n| **500 Err** | Database connectivity or Infrastructure failure. | `'Error retrieving group: {msg}'` |\n\n> **Note:** The `Date` field is formatted as `dd/MM/yyyy` for display purposes.",
+        "summary": "Get a permission group by id",
+        "description": "Returns one group with its `Permissions` map. The map is `{ moduleName: [permissionIds] }`, where the ids are the values of the `Permission` enum. `Date` is formatted as `dd/MM/yyyy`.\n\n**Access:** Admin, or an Employee with the `Permissions.View` permission.\n\n**Errors:**\n- 400: error while loading.\n- 404: group not found.\n\nErrors are plain text.",
         "operationId": "GetPermissionGroupDetails",
         "parameters": [
           {
@@ -10253,10 +10267,10 @@
     "/Group/Create": {
       "post": {
         "tags": [
-          "5. Administrative Control & Analytics"
+          "5. Staff, Groups & Dashboard"
         ],
-        "summary": "Define a new security group with specific module access",
-        "description": "### 🏗️ Atomic Security Provisioning\n\nCreates a new permission group and maps it to various system modules. This operation is wrapped in a **Database Transaction** to ensure that no 'Empty Groups' are created without their associated permissions.\n\n#### **⚙️ Permission Structure:**\n* **Module Identification**: Each item in the `Permissions` list must have a valid `Id` corresponding to a system Module.\n* **Bitwise/Enum Values**: The `Values` array should contain the integer representations of the `Permission` Enum (e.g., 1 for View, 2 for Create).\n\n#### **🛡️ Validation Guardrails:**\n* **Empty Protection**: A group cannot be created without at least one assigned permission; otherwise, a **400 BadRequest** is returned.\n* **Transactional Integrity**: If the system fails to save any individual module link, the entire group creation is **Rolled Back**.\n\n#### **⚠️ Response Matrix (Plain Text):**\n| Status | Scenario | Format |\n| :--- | :--- | :--- |\n| **201 Created** | Group and its permission matrix successfully persisted. | `'Group {name} created successfully'` |\n| **400 Bad** | Missing permissions or invalid group data provided. | `'Permissions are required...'` |\n| **500 Err** | Infrastructure failure or Transaction deadlock. | `'Error creating group: {msg}'` |\n\n> **Note:** The created group can be immediately assigned to employees in the User Management module.",
+        "summary": "Create a permission group",
+        "description": "Creates a group and its module permissions in one transaction. The group needs at least one permission. Each item in `Permissions` has the module `Id` and a `Values` list of permission ids.\n\n**Access:** Admin, or an Employee with the `Permissions.Create` permission.\n\n**Errors:**\n- 400: no permissions sent, or invalid data.\n- 201: group created.\n\nErrors are plain text.",
         "operationId": "PostCreatePermissionGroup",
         "requestBody": {
           "content": {
@@ -10423,10 +10437,10 @@
     "/Group/Update/{id}": {
       "put": {
         "tags": [
-          "5. Administrative Control & Analytics"
+          "5. Staff, Groups & Dashboard"
         ],
-        "summary": "Modify group name or redefine permission matrix",
-        "description": "### 🔄 Dynamic Security Re-configuration\n\nUpdates an existing permission group. This endpoint implements a **Full Permission Override** strategy to ensure absolute security consistency.\n\n#### **⚙️ Update Mechanics:**\n* **Purge & Populate**: If the `Permissions` list is provided, the system **deletes all existing module links** for this group and re-inserts the new ones from scratch.\n* **Conditional Name Update**: The group `Name` is only updated if a non-empty string is provided.\n\n#### **🛡️ Transactional Safety:**\nThe entire process (Deletion of old and Insertion of new) is wrapped in a **Database Transaction**. If any step fails, the group's original permissions are fully restored via rollback.\n\n#### **⚠️ Response Matrix (Plain Text):**\n| Status | Scenario | Format |\n| :--- | :--- | :--- |\n| **200 OK** | Group and its matrix successfully synchronized. | `'Group {name} updated successfully'` |\n| **400 Bad** | Provided ID not found or invalid data format. | `'Group with id {id} not found'` |\n| **500 Err** | Failure during the 'Purge' or 'Re-insert' DB operations. | `'Error updating group: {msg}'` |\n\n> **Warning:** Updating a group's permissions immediately affects all employees assigned to this group. They may need to refresh their session to reflect new access levels.",
+        "summary": "Update a permission group",
+        "description": "Updates a group. `Name` changes only if you send a non-empty value. If you send `Permissions`, all old module links of the group are deleted and the new ones are saved. This runs in one transaction.\n\nThe change applies to every employee in the group. They may need to log in again.\n\n**Access:** Admin, or an Employee with the `Permissions.Edit` permission.\n\n**Errors:**\n- 400: group not found or invalid data.\n\nErrors are plain text.",
         "operationId": "PutUpdatePermissionGroup",
         "parameters": [
           {
@@ -10604,10 +10618,10 @@
     "/Group/Delete/{id}": {
       "delete": {
         "tags": [
-          "5. Administrative Control & Analytics"
+          "5. Staff, Groups & Dashboard"
         ],
-        "summary": "Permanently remove a permission group",
-        "description": "### ⚠️ Irreversible Security Purge\n\nDeletes a permission group and all its associated module mappings. This endpoint implements a **Strict Dependency Check** to protect system stability.\n\n#### **🚫 Deletion Constraints:**\n* **User Association Lock**: If any employee is currently assigned to this group, the deletion will be **Blocked** with a 400 error. You must reassign those users first.\n* **Cascade Cleanup**: If the group is eligible for deletion, the system automatically purges all linked records in the `GroupMedules` table before removing the group itself.\n\n#### **⚠️ Response Matrix (Plain Text):**\n| Status | Scenario | Format |\n| :--- | :--- | :--- |\n| **204 OK** | Group and its mappings successfully purged. | `'Group {name} deleted successfully'` |\n| **400 Bad** | Group has active users or ID does not exist. | `'Group {name} cannot be deleted...'` |\n| **500 Err** | Database constraint violation or Infrastructure failure. | `'Error deleting group: {msg}'` |\n\n> **Best Practice:** Always verify that the group is empty (no assigned employees) via the Employees module before attempting a delete.",
+        "summary": "Delete a permission group",
+        "description": "Deletes the group and its module links. This is a real delete. A group that still has employees cannot be deleted. Move those employees to another group first.\n\n**Access:** Admin, or an Employee with the `Permissions.Delete` permission.\n\n**Errors:**\n- 400: the group still has employees, or it does not exist.\n- 204: group deleted.\n\nErrors are plain text.",
         "operationId": "DeletePermissionGroup",
         "parameters": [
           {
@@ -12420,24 +12434,24 @@
   ],
   "tags": [
     {
-      "name": "1. Security & Identity",
-      "description": "### 🔐 Identity Governance & Access Management\n\nThis section handles the complete lifecycle of user identity, secure authentication, and granular authorization using **ASP.NET Core Identity** and **JWT Bearer** tokens.\n\n#### **📂 Core Modules:**\n* **Authentication**: Secure multi-step validation for local and administrative accounts.\n* **Account Recovery**: Fully automated password reset workflow integrated with **SMTP (MailKit)** services.\n* **Identity Profile**: Management of personal information and secure credential rotation.\n* **RBAC & Permissions**: A sophisticated role-based access control system that maps user groups to functional modules.\n\n#### **🛡️ Security Compliance:**\n| Security Layer | Implementation Strategy | Reference |\n| :--- | :--- | :--- |\n| **Auth Strategy** | Stateless JWT (Json Web Token) | `Bearer Scheme` |\n| **Password Security** | PBKDF2 with SHA256 Hashing | `Identity Default` |\n| **Data Integrity** | Cryptographic Security Stamps | `Session Invalidation` |\n| **Email Security** | SSL/TLS Encrypted Transmission | `MailKit Service` |\n\n#### **🚦 Authorization Flow:**\n1. **Login**: User exchanges credentials for a JWT token.\n2. **Claims**: The token contains `Role` and `Permission` claims mapped from the database.\n3. **Validation**: Protected endpoints enforce policies based on these claims.\n\n> **💡 Integration Tip:** All requests to endpoints with the 🔒 icon must include the header: `Authorization: Bearer {your_jwt_token}`."
+      "name": "1. Account & Authentication",
+      "description": "Login, password reset and profile endpoints.\n\nLogin, `ForgetPassword` and `ResetPassword` are public. `ChangePassword`, `GetSpecificUserData` and `EditProfile` need a token from any of the four roles.\n\nSend the token as `Authorization: Bearer {token}`."
     },
     {
-      "name": "2. Operations & Order Lifecycle",
-      "description": "### 📦 Logistics & Dispatch Intelligence Engine\n\nThe core engine governing the journey of a shipment from merchant creation to final customer delivery. This engine handles high-precision pricing, state-machine transitions, and inventory tracking.\n\n#### **📂 Core Logistics Pillars:**\n* **Dynamic Pricing Framework**: A multi-variable algorithm calculating fees based on `StandardWeight`, `CitySurcharges`, and `SpecialMerchantRates`.\n* **State Machine Logic**: Enforces strict workflow rules, ensuring orders only transition between valid logical states (e.g., `New` → `Pendding` → `Delivered`).\n* **Fleet Assignment**: Manages the hand-over process between central branches and shipping representatives.\n* **Soft-Delete Auditability**: Protects financial integrity by preventing physical deletion of active shipments.\n\n#### **⚙️ The Pricing Equation:**\nThe system automatically resolves cost using the following hierarchy:\n1. **Merchant/City Overrides**: Checks for customized pricing agreements first.\n2. **Standard Logistics Fees**: Applies base city rates and pickup surcharges.\n3. **Physical Constraints**: Calculates extra weight penalties per KG beyond standard limits.\n\n#### **🚦 Workflow Integrity & Access Control:**\n| Operation | Permission Required | State Restriction | Transition To |\n| :--- | :--- | :--- | :--- |\n| **Creation** | `Orders.Create` | N/A | `New` |\n| **Assignment** | `Orders.Edit` | Must be `Pendding` | `Representative` |\n| **Deletion** | `Orders.Delete` | Only allowed if `New` | `IsDeleted = true` |\n\n> **💡 Note:** Financial metrics like `AmountReceived` are automatically adjusted based on the `PaymentType` (e.g., COD vs Exchange) and the `OrderState` results."
+      "name": "2. Orders",
+      "description": "Create orders, follow them through their states and assign them to shipping representatives.\n\nAn order starts as `New`. The shipping fee is calculated when the order is created (see `POST /Orders/CreateOrder`). An order has to be in the `Pendding` state before it can be assigned to a representative. Assigning sets it to `DeliveredToTheRepresentative`. The final state, for example `Delivered` or `PostPoned`, is set with `PUT /Orders/UpdateOrder/{id}`.\n\nOnly orders in the `New` state can be deleted."
     },
     {
-      "name": "3. Business Partners (Merchants & Reps)",
-      "description": "### 🤝 Stakeholder & Logistics Intelligence\n\nThis module is the **Command Center** for managing the external human and business capital of the shipping ecosystem. It seamlessly bridges core user identities with complex logistics and financial configurations.\n\n--- \n\n#### **📂 Data Architecture & Roles**\nThe system employs an **Extended Identity Model** (Polymorphism). Every partner starts as a base `ApplicationUser` and is then specialized into one of two strategic roles:\n\n| Entity | Core Responsibility | Unique Logistics Logic |\n| :--- | :--- | :--- |\n| **Merchants** | Supply Chain Origin | **Custom Pricing Engine**: Overrides standard city rates with merchant-specific agreements. |\n| **Shipping Reps** | Last-Mile Delivery | **Territorial Coverage**: Dynamic assignment to specific Governorates for localized dispatching. |\n\n#### **⚙️ Operational Guardrails**\n* **Atomic Transactions**: Onboarding a partner is an 'All-or-Nothing' process. The system synchronizes Identity, Roles, Branches, and Pricing in a single protected transaction.\n* **Soft-Delete Lifecycle**: We never erase history. Partners are 'Toggled' (Activated/Deactivated) to maintain the integrity of financial audits and delivery manifests.\n\n#### **💰 Financial Framework**\nEach partner type has a distinct financial footprint:\n1. **Merchants**: Focused on `RejectedOrderPercentage` and `SpecialPickUp` fees.\n2. **Shipping Reps**: Driven by `DiscountType` (Fixed/Percentage) and `CompanyPercentage` commissions.\n\n> **💡 Integration Tip:** Use the `IsActive` filter in query parameters to toggle between operational and archived partners in your dashboard views."
+      "name": "3. Merchants & Representatives",
+      "description": "Manage merchants and shipping representatives.\n\nBoth are Identity users with an extra profile. A merchant has a store name, special pickup fee, assigned branches and optional special prices per city. A representative has a commission setting (`DiscountType` and `CompanyPercentage`) and a list of governorates they cover.\n\nAdd and update run inside one database transaction, so a failed step rolls back everything. Delete is a toggle: it marks the user as deleted, and calling it again restores the user. These endpoints are for Admins, or Employees with the matching permission."
     },
     {
-      "name": "4. System Configuration",
-      "description": "### 🏗️ Logistics Infrastructure & System Constants\n\nThis section manages the **Master Data** and foundational settings that drive the entire shipping engine. It defines the geographical, operational, and financial constraints of the platform.\n\n#### **🌍 1. Geographical Governance (Locations)**\nManaged via `Governorates` and `Cities`. This hierarchy establishes the primary zones for shipping and determines the **Default Base Pricing** for deliveries and pick-ups.\n\n#### **🏢 2. Operational Hubs (Branches)**\nDefines physical sorting centers and distribution points. Each **Branch** is a logistics hub tied to a specific city, ensuring localized order management.\n\n#### **⚖️ 3. Financial Base Standards (Pricing Constants)**\nDefines the **Core Mathematical Constants** of the pricing engine, including:\n* **Weight Thresholds**: The base weight limit for standard shipping fees.\n* **Overweight Rates**: Cost per extra KG beyond the standard limit.\n* **Rural Surcharges**: Fixed additional fees for village/remote area deliveries.\n\n#### **⚡ 4. Service Levels (Charge Types)**\nConfigures delivery speed tiers (e.g., *Normal*, *Express*). These define the **Financial Multipliers** and **Time SLAs** (Number of Days) for every order.\n\n#### **🚫 5. Quality Control (Rejected Reasons)**\nA standardized library of failure justifications providing a **Legal & Operational Audit Trail** for unfulfilled or returned shipments.\n\n--- \n> **⚠️ Critical Warning:** Changes in this section have a global impact on order pricing, delivery estimates, and historical reporting accuracy. Access should be restricted to Top-Level Admins."
+      "name": "4. Setup & Pricing Data",
+      "description": "Reference data that orders depend on: governorates, cities, branches, charge types, rejection reasons and the global pricing settings.\n\nGovernorates, cities, branches and charge types use soft delete. Rejection reasons are deleted for real.\n\nChanging a price here affects orders created afterwards. Orders that already exist keep the price they were created with. Reading is open to Admin, Merchant and Shipping Representative. Writing is for Admins, or Employees with the matching permission. The `RejectedReasons` endpoints currently have no authentication."
     },
     {
-      "name": "5. Administrative Control & Analytics",
-      "description": "### 🏛️ Executive Governance, Staffing & Financial Intelligence\n\nThe **Central Command & Control** module of the Shipping Management System. This section empowers high-level administrators to oversee the entire logistics lifecycle, manage human resources, and calibrate the system's financial engine.\n\n--- \n\n#### **📊 1. Business Intelligence (BI) & Analytics**\nProvides an executive-level **Dashboard** with real-time data aggregation. It monitors:\n* **Performance KPIs**: Delivery efficiency rates and monthly growth trends.\n* **Financial Auditing**: Revenue tracking, average shipping costs, and weight distributions.\n* **Operational Health**: Order state distribution and payment type analytics for strategic planning.\n\n#### **👥 2. Workforce & Access Management (RBAC)**\nA comprehensive suite for managing the company’s internal hierarchy and security posture:\n* **Employee Directory**: Full CRUD operations for administrative staff, linked to physical branches.\n* **Permission Groups**: Granular **Role-Based Access Control (RBAC)**. Define 'Who can do What' by mapping security groups to specific system modules (Orders, Reports, etc.).\n* **Claim Synchronization**: Dynamic injection of security claims into user tokens based on their assigned group.\n\n#### **⚖️ 3. Global Shipping Standards & Pricing**\nThe 'Pricing Constitution' of the application. It regulates the mathematical logic for all cost calculations:\n* **Weight Thresholds**: Setting the base 'Standard Weight' for the entire fleet.\n* **Revenue Protection**: Defining 'Price per Extra KG' and 'Remote Area (Village) Surcharges'.\n* **Configurable Guardrails**: Immediate global updates to pricing logic without code changes.\n\n--- \n#### **🔐 Security Protocol:**\nEndpoints in this section require **High-Privilege Bearer Tokens**. Unauthorized access attempts are logged. Changes to **Groups** or **Standards** are atomic and affect all associated users and calculations in real-time."
+      "name": "5. Staff, Groups & Dashboard",
+      "description": "Employees, permission groups and the dashboard.\n\nAn employee belongs to one permission group and one or more branches. The group decides which permissions go into the employee's token.\n\nThese endpoints are for Admins, or Employees with the matching permission. `GET /Dashboard` currently has no authentication."
     }
   ]
 }
