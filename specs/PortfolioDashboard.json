@@ -180,7 +180,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /Auth/Register\ninterface RegisterDTO {\n  /** Unique identifier name for the user. Used for login. */\n  username: string;\n  /** The user's primary email address. Must follow a valid email format. */\n  email: string;\n  /** User password. Should be a mix of letters, numbers, and symbols for security. */\n  password: string;\n  /** A secret key provided by the administrator to allow registration. */\n  accessKey: string;\n}\n\ninterface 0, Culture=neutral, PublicKeyToken=null]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  value?: AuthResponseDTO;\n}\n\ninterface AuthResponseDTO {\n  /** A localized success or status message. */\n  message?: string | null;\n  /** The unique username associated with the account. */\n  username?: string | null;\n  /** The registered email address of the user. */\n  email?: string | null;\n  /** The JWT Bearer token used to authorize subsequent API requests. */\n  token?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function postRegister(body: RegisterDTO): Promise<0, Culture=neutral, PublicKeyToken=null]]> {\n  const res = await fetch(`${BASE_URL}/Auth/Register`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=null]];\n}\n\n// Usage\nconst result = await postRegister({\n  \"username\": \"khaled_ayman\",\n  \"email\": \"dev.khaled@example.com\",\n  \"password\": \"Strong@Pass123\",\n  \"accessKey\": \"APP-DEV-2026-KEY\"\n});\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Auth/Login": {
@@ -328,7 +335,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /Auth/Login\ninterface LoginDTO {\n  /** Registered email address used for login. */\n  email: string;\n  /** Secure password for the account. */\n  password: string;\n}\n\ninterface 0, Culture=neutral, PublicKeyToken=null]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  value?: AuthResponseDTO;\n}\n\ninterface AuthResponseDTO {\n  /** A localized success or status message. */\n  message?: string | null;\n  /** The unique username associated with the account. */\n  username?: string | null;\n  /** The registered email address of the user. */\n  email?: string | null;\n  /** The JWT Bearer token used to authorize subsequent API requests. */\n  token?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function postLogin(body: LoginDTO): Promise<0, Culture=neutral, PublicKeyToken=null]]> {\n  const res = await fetch(`${BASE_URL}/Auth/Login`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=null]];\n}\n\n// Usage\nconst result = await postLogin({\n  \"email\": \"dev.khaled@example.com\",\n  \"password\": \"Strong@Pass123\"\n});\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Auth/ForgetPassword": {
@@ -460,7 +474,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /Auth/ForgetPassword\ninterface ForgetPasswordDTO {\n  /** The registered email address where the reset link will be sent. */\n  email: string;\n}\n\ninterface 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  /** The actual data returned when the request is successful. */\n  value?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function postForgetPassword(body: ForgetPasswordDTO): Promise<0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]> {\n  const res = await fetch(`${BASE_URL}/Auth/ForgetPassword`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]];\n}\n\n// Usage\nconst result = await postForgetPassword({\n  \"email\": \"dev.khaled@example.com\"\n});\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Auth/ResetPassword": {
@@ -594,7 +615,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /Auth/ResetPassword\ninterface ResetPasswordDTO {\n  /** The registered email address of the account. */\n  email: string;\n  /** The unique security token received via email. */\n  token: string;\n  /** The new secure password to be set. */\n  password: string;\n}\n\ninterface 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  /** The actual data returned when the request is successful. */\n  value?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function postResetPassword(body: ResetPasswordDTO): Promise<0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]> {\n  const res = await fetch(`${BASE_URL}/Auth/ResetPassword`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]];\n}\n\n// Usage\nconst result = await postResetPassword({\n  \"email\": \"dev.khaled@example.com\",\n  \"token\": \"GENERATED_TOKEN_FROM_EMAIL\",\n  \"password\": \"NewStrongPassword@123\"\n});\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Auth/ChangePassword": {
@@ -747,7 +775,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /Auth/ChangePassword\ninterface ChangePasswordDTO {\n  /** The current password of the user. */\n  oldPassword: string;\n  /** The new password to be set. Must be different from the old one. */\n  newPassword: string;\n}\n\ninterface 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  /** The actual data returned when the request is successful. */\n  value?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function postChangePassword(body: ChangePasswordDTO, token: string): Promise<0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]> {\n  const res = await fetch(`${BASE_URL}/Auth/ChangePassword`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]];\n}\n\n// Usage\nconst result = await postChangePassword({\n  \"oldPassword\": \"CurrentPassword123!\",\n  \"newPassword\": \"MyNewSecretPassword2026\"\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Dashboard": {
@@ -965,7 +1000,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Dashboard\ninterface 0, Culture=neutral, PublicKeyToken=null]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  value?: DashboardStatsDTO;\n}\n\ninterface DashboardStatsDTO {\n  /** Total number of projects published by the developer. */\n  totalProjects?: number;\n  /** Sum of all Technical and Soft skills in the profile. */\n  totalSkills?: number;\n  /** Number of active messages that haven't been read yet. */\n  unreadMessages?: number;\n  /** Cumulative views across all projects for analytics. */\n  totalProjectViews?: number;\n  /** List of the most recent 3 messages received. */\n  recentMessages?: MessageDashboardDTO[] | null;\n  /** List of the top 3 projects based on view count (useful for charts). */\n  topViewedProjects?: ProjectViewStatDTO[] | null;\n}\n\ninterface MessageDashboardDTO {\n  /** Unique message identifier. */\n  id?: number;\n  /** Name of the person who sent the message. */\n  senderName?: string | null;\n  /** Email of the sender for direct reply. */\n  senderEmail?: string | null;\n  /** Formatted timestamp of when the message was sent. */\n  sendAt?: string | null;\n}\n\ninterface ProjectViewStatDTO {\n  /** Unique project identifier. */\n  id?: number;\n  /** Localized title of the project. */\n  projectTitle?: string | null;\n  /** Project category (e.g., Web, Mobile). */\n  category?: string | null;\n  /** Number of times this project has been viewed. */\n  viewCount?: number;\n  /** Full URL of the project's main display image. */\n  mainImage?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getAdminSummary(token: string): Promise<0, Culture=neutral, PublicKeyToken=null]]> {\n  const res = await fetch(`${BASE_URL}/Dashboard`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=null]];\n}\n\n// Usage\nconst result = await getAdminSummary('<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Dashboard/UnReadCount": {
@@ -1120,7 +1162,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Dashboard/UnReadCount\ninterface 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  /** The actual data returned when the request is successful. */\n  value?: number;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getNotificationBadgeCount(token: string): Promise<0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]> {\n  const res = await fetch(`${BASE_URL}/Dashboard/UnReadCount`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]];\n}\n\n// Usage\nconst result = await getNotificationBadgeCount('<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Media/Upload": {
@@ -1298,7 +1347,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /Media/Upload\ninterface 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  /** The actual data returned when the request is successful. */\n  value?: string[] | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function uploadMediaAssets(body: { files?: string[]; folder?: string; }, token: string): Promise<0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]> {\n  const res = await fetch(`${BASE_URL}/Media/Upload`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]];\n}\n\n// Usage\nconst result = await uploadMediaAssets({}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Media/Delete": {
@@ -1466,7 +1522,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// DELETE /Media/Delete\ninterface 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  /** The actual data returned when the request is successful. */\n  value?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function deleteMediaAssets(body: string[], token: string): Promise<0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]> {\n  const res = await fetch(`${BASE_URL}/Media/Delete`, {\n    method: 'DELETE',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]];\n}\n\n// Usage\nconst result = await deleteMediaAssets([\n  \"https://res.cloudinary.com/evercoded/image/upload/v1/projects/old-image.jpg\",\n  \"/Uploads/Documents/old-cv.pdf\"\n], '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Messages/SendMessage": {
@@ -1602,7 +1665,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /Messages/SendMessage\ninterface SendMessageDTO {\n  /** Name of the person sending the message. */\n  senderName: string;\n  /** Contact email of the sender. */\n  senderEmail: string;\n  /** The actual message content. */\n  body: string;\n  /** Optional: The ID of the project the sender is inquiring about. */\n  projectId?: number | null;\n  /** The unique Username of the developer receiving this message. */\n  userName: string;\n}\n\ninterface 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  /** The actual data returned when the request is successful. */\n  value?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function submitContactForm(body: SendMessageDTO, token: string): Promise<0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]> {\n  const res = await fetch(`${BASE_URL}/Messages/SendMessage`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]];\n}\n\n// Usage\nconst result = await submitContactForm({\n  \"senderName\": \"Omar Ahmed\",\n  \"senderEmail\": \"omar@test.com\",\n  \"body\": \"I really liked your portfolio! Can we collaborate?\",\n  \"projectId\": 1,\n  \"userName\": \"khaled_ayman\"\n}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Messages/MyInbox": {
@@ -1796,7 +1866,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Messages/MyInbox\ninterface 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  /** The actual data returned when the request is successful. */\n  value?: MessageDTO[] | null;\n}\n\ninterface MessageDTO {\n  id?: number;\n  senderName?: string | null;\n  senderEmail?: string | null;\n  body?: string | null;\n  /** True if the developer has opened the message. */\n  isRead?: boolean;\n  /** Formatted date: dd/MM/yyyy hh:mm tt */\n  createdAt?: string | null;\n  projectId?: number | null;\n  /** Localized title of the related project. */\n  projectTitle?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getDeveloperMessages(token: string): Promise<0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]> {\n  const res = await fetch(`${BASE_URL}/Messages/MyInbox`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]];\n}\n\n// Usage\nconst result = await getDeveloperMessages('<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Messages/Read/{id}": {
@@ -1950,7 +2027,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// PUT /Messages/Read/{id}\ninterface 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  /** The actual data returned when the request is successful. */\n  value?: boolean;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function updateMessageStatus(id: number, token: string): Promise<0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]> {\n  const res = await fetch(`${BASE_URL}/Messages/Read/${id}`, {\n    method: 'PUT',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]];\n}\n\n// Usage\nconst result = await updateMessageStatus(1, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Messages/Delete/{id}": {
@@ -2101,7 +2185,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// DELETE /Messages/Delete/{id}\ninterface 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  /** The actual data returned when the request is successful. */\n  value?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function trashMessage(id: number, token: string): Promise<0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]> {\n  const res = await fetch(`${BASE_URL}/Messages/Delete/${id}`, {\n    method: 'DELETE',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]];\n}\n\n// Usage\nconst result = await trashMessage(1, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Profile/GetMainProfile/{userName}": {
@@ -2294,7 +2385,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Profile/GetMainProfile/{userName}\ninterface 0, Culture=neutral, PublicKeyToken=null]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  value?: ProfileMainDTO;\n}\n\ninterface ProfileMainDTO {\n  /** Unique identifier for the developer. */\n  id?: string | null;\n  /** Identity username used for routing and public profile access. */\n  userName?: string | null;\n  /** Official contact email address. */\n  email?: string | null;\n  /** Full name of the developer (Localized). */\n  fullName?: string | null;\n  /** Current professional title (Localized). */\n  jobTitle?: string | null;\n  /** Short catchy phrase for the hero section (Localized). */\n  tagline?: string | null;\n  heroDescription?: string | null;\n  /** Detailed professional biography (Localized). */\n  bio?: string | null;\n  /** Full URL for the hero section avatar/image. */\n  heroAvatarUrl?: string | null;\n  /** Full URL for the about section avatar/image. */\n  aboutAvatarUrl?: string | null;\n  socialLinks?: SocialLinks;\n  stats?: Stats;\n}\n\ninterface SocialLinks {\n  /** LinkedIn profile URL. */\n  linkedIn?: string | null;\n  /** GitHub profile URL. */\n  gitHub?: string | null;\n  /** WhatsApp number or direct chat link. */\n  whatsApp?: string | null;\n  /** Twitter (X) profile URL. */\n  twitter?: string | null;\n  /** Upwork freelancer profile URL. */\n  upwork?: string | null;\n  /** Mostaql profile URL. */\n  mostaql?: string | null;\n}\n\ninterface Stats {\n  /** Number of years working in the industry. */\n  yearsExperience?: number | null;\n  /** Total count of projects delivered to clients. */\n  completedProjects?: number | null;\n  /** Number of professional certificates earned. */\n  certifications?: number | null;\n  /** Number of unique satisfied clients. */\n  happyClients?: number | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getHeroSection(userName: string, token: string): Promise<0, Culture=neutral, PublicKeyToken=null]]> {\n  const res = await fetch(`${BASE_URL}/Profile/GetMainProfile/${userName}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=null]];\n}\n\n// Usage\nconst result = await getHeroSection('userName', '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Profile/GetProfileResume/{userName}": {
@@ -2538,7 +2636,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Profile/GetProfileResume/{userName}\ninterface 0, Culture=neutral, PublicKeyToken=null]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  value?: ProfileResumeDTO;\n}\n\ninterface ProfileResumeDTO {\n  /** Full URL of the avatar image used in the resume section. */\n  resumeAvatarURL?: string | null;\n  /** Full URL of the downloadable PDF Resume/CV file. */\n  resumeUrl?: string | null;\n  /** List of technical skill categories (e.g., Backend, Frontend). */\n  technicalSkills?: SkillCategoryViewDTO[] | null;\n  /** List of soft skills with their descriptions. */\n  softSkills?: SoftSkillViewDTO[] | null;\n  /** Academic background and degrees earned. */\n  education?: EducationViewDTO[] | null;\n  /** Professional certifications and licenses. */\n  certifications?: CertificateViewDTO[] | null;\n}\n\ninterface SkillCategoryViewDTO {\n  /** Localized title of the skill category. */\n  title?: string | null;\n  /** List of individual skills within this category. */\n  skills?: SkillItemViewDTO[] | null;\n}\n\ninterface SoftSkillViewDTO {\n  /** Localized name of the soft skill. */\n  name?: string | null;\n  /** Localized description or evidence of the skill. */\n  description?: string | null;\n}\n\ninterface EducationViewDTO {\n  /** Name of the school, college, or university. */\n  institution?: string | null;\n  /** Degree or certification title obtained. */\n  degree?: string | null;\n  /** Time period of study. */\n  period?: string | null;\n  /** Current status (e.g., Graduated, Ongoing). */\n  status?: string | null;\n  /** Full URL of the institution's logo. */\n  logoUrl?: string | null;\n}\n\ninterface CertificateViewDTO {\n  /** Official title of the certificate. */\n  title?: string | null;\n  /** Organization that issued the certificate. */\n  issuer?: string | null;\n  /** Date of issuance. */\n  date?: string | null;\n  /** Verification link for the credential. */\n  credentialUrl?: string | null;\n  /** Full URL of the certificate's logo or badge image. */\n  logoUrl?: string | null;\n}\n\ninterface SkillItemViewDTO {\n  /** Name of the skill (e.g., ASP.NET Core). */\n  name?: string | null;\n  /** Full URL of the skill's icon (SVG/PNG). */\n  iconUrl?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getFullResume(userName: string, token: string): Promise<0, Culture=neutral, PublicKeyToken=null]]> {\n  const res = await fetch(`${BASE_URL}/Profile/GetProfileResume/${userName}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=null]];\n}\n\n// Usage\nconst result = await getFullResume('userName', '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Profile/GetProfileInfo/{userName}": {
@@ -2799,7 +2904,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Profile/GetProfileInfo/{userName}\ninterface 0, Culture=neutral, PublicKeyToken=null]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  value?: ProfileInfoDTO;\n}\n\ninterface ProfileInfoDTO {\n  /** Full URL for the main hero section image. */\n  heroImage?: string | null;\n  /** Full URL for the contact section image. */\n  contactImage?: string | null;\n  fullName?: LocalizedText;\n  jobTitle?: LocalizedText;\n  tagLine?: LocalizedText;\n  heroDescription?: LocalizedText;\n  bio?: LocalizedText;\n  socialLinks?: SocialLinks;\n  stats?: Stats;\n}\n\ninterface LocalizedText {\n  /** Text content in English. */\n  en?: string | null;\n  /** Text content in Arabic. */\n  ar?: string | null;\n}\n\ninterface SocialLinks {\n  /** LinkedIn profile URL. */\n  linkedIn?: string | null;\n  /** GitHub profile URL. */\n  gitHub?: string | null;\n  /** WhatsApp number or direct chat link. */\n  whatsApp?: string | null;\n  /** Twitter (X) profile URL. */\n  twitter?: string | null;\n  /** Upwork freelancer profile URL. */\n  upwork?: string | null;\n  /** Mostaql profile URL. */\n  mostaql?: string | null;\n}\n\ninterface Stats {\n  /** Number of years working in the industry. */\n  yearsExperience?: number | null;\n  /** Total count of projects delivered to clients. */\n  completedProjects?: number | null;\n  /** Number of professional certificates earned. */\n  certifications?: number | null;\n  /** Number of unique satisfied clients. */\n  happyClients?: number | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getProfileForEdit(userName: string, token: string): Promise<0, Culture=neutral, PublicKeyToken=null]]> {\n  const res = await fetch(`${BASE_URL}/Profile/GetProfileInfo/${userName}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=null]];\n}\n\n// Usage\nconst result = await getProfileForEdit('userName', '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Profile/GetProfileDetails/{userName}": {
@@ -3090,7 +3202,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Profile/GetProfileDetails/{userName}\ninterface 0, Culture=neutral, PublicKeyToken=null]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  value?: ProfileDetailsDTO;\n}\n\ninterface ProfileDetailsDTO {\n  /** Full URL for the 'About Me' section image. */\n  aboutAvatarURL?: string | null;\n  /** Full URL for the avatar displayed next to the resume. */\n  resumeAvatarURL?: string | null;\n  /** Full URL for the uploaded Resume PDF file. */\n  resumePdfUrl?: string | null;\n  /** Collection of technical skills grouped by category (e.g., Backend, Frontend). */\n  technicalSkills?: SkillCategoryInputDTO[] | null;\n  /** Collection of personal professional traits. */\n  softSkills?: SoftSkillInputDTO[] | null;\n  /** Full educational history records. */\n  education?: EducationInputDTO[] | null;\n  /** All professional certifications and badges. */\n  certifications?: CertificateInputDTO[] | null;\n}\n\ninterface SkillCategoryInputDTO {\n  title?: LocalizedText;\n  /** List of individual skills belonging to this category. */\n  skills?: SkillItemInputDTO[] | null;\n}\n\ninterface SoftSkillInputDTO {\n  name?: LocalizedText;\n  description?: LocalizedText;\n}\n\ninterface EducationInputDTO {\n  institution?: LocalizedText;\n  degree?: LocalizedText;\n  /** Study period range. */\n  period?: string | null;\n  /** Current academic status. */\n  status?: string | null;\n  /** Full URL of the existing institution logo. */\n  imageUrl?: string | null;\n  /** File upload field for updating the logo. */\n  image?: string | null;\n}\n\ninterface CertificateInputDTO {\n  title?: LocalizedText;\n  issuer?: LocalizedText;\n  /** Date of achievement. */\n  date?: string | null;\n  /** Direct link to verify the certificate online. */\n  credentialUrl?: string | null;\n  /** Full URL of the current certificate image/badge. */\n  imageUrl?: string | null;\n  /** File upload field for updating the certificate image. */\n  image?: string | null;\n}\n\ninterface LocalizedText {\n  /** Text content in English. */\n  en?: string | null;\n  /** Text content in Arabic. */\n  ar?: string | null;\n}\n\ninterface SkillItemInputDTO {\n  /** Name of the skill (e.g., SQL Server). */\n  name?: string | null;\n  /** Full URL of the current skill icon. */\n  iconUrl?: string | null;\n  /** File upload field for updating the skill icon (Used in POST/PUT). */\n  icon?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getResumeDetailsForEdit(userName: string, token: string): Promise<0, Culture=neutral, PublicKeyToken=null]]> {\n  const res = await fetch(`${BASE_URL}/Profile/GetProfileDetails/${userName}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=null]];\n}\n\n// Usage\nconst result = await getResumeDetailsForEdit('userName', '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Profile/UpdateInfo": {
@@ -3403,7 +3522,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// PUT /Profile/UpdateInfo\ninterface 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  /** The actual data returned when the request is successful. */\n  value?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function updateProfileCore(body: { HeroImage?: string; ContactImage?: string; \"FullName.En\"?: string; \"FullName.Ar\"?: string; \"JobTitle.En\"?: string; \"JobTitle.Ar\"?: string; \"Tagline.En\"?: string; \"Tagline.Ar\"?: string; \"HeroDescription.En\"?: string; \"HeroDescription.Ar\"?: string; \"Bio.En\"?: string; \"Bio.Ar\"?: string; \"SocialLinks.LinkedIn\"?: string; \"SocialLinks.GitHub\"?: string; \"SocialLinks.WhatsApp\"?: string; \"SocialLinks.Twitter\"?: string; \"SocialLinks.Upwork\"?: string; \"SocialLinks.Mostaql\"?: string; \"Stats.YearsExperience\"?: number; \"Stats.CompletedProjects\"?: number; \"Stats.Certifications\"?: number; \"Stats.HappyClients\"?: number; }, token: string): Promise<0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]> {\n  const res = await fetch(`${BASE_URL}/Profile/UpdateInfo`, {\n    method: 'PUT',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]];\n}\n\n// Usage\nconst result = await updateProfileCore({}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Profile/UpdateDetails": {
@@ -3600,7 +3726,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// PUT /Profile/UpdateDetails\ninterface SkillCategoryInputDTO {\n  title?: LocalizedText;\n  /** List of individual skills belonging to this category. */\n  skills?: SkillItemInputDTO[] | null;\n}\n\ninterface SoftSkillInputDTO {\n  name?: LocalizedText;\n  description?: LocalizedText;\n}\n\ninterface EducationInputDTO {\n  institution?: LocalizedText;\n  degree?: LocalizedText;\n  /** Study period range. */\n  period?: string | null;\n  /** Current academic status. */\n  status?: string | null;\n  /** Full URL of the existing institution logo. */\n  imageUrl?: string | null;\n  /** File upload field for updating the logo. */\n  image?: string | null;\n}\n\ninterface CertificateInputDTO {\n  title?: LocalizedText;\n  issuer?: LocalizedText;\n  /** Date of achievement. */\n  date?: string | null;\n  /** Direct link to verify the certificate online. */\n  credentialUrl?: string | null;\n  /** Full URL of the current certificate image/badge. */\n  imageUrl?: string | null;\n  /** File upload field for updating the certificate image. */\n  image?: string | null;\n}\n\ninterface 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  /** The actual data returned when the request is successful. */\n  value?: string | null;\n}\n\ninterface LocalizedText {\n  /** Text content in English. */\n  en?: string | null;\n  /** Text content in Arabic. */\n  ar?: string | null;\n}\n\ninterface SkillItemInputDTO {\n  /** Name of the skill (e.g., SQL Server). */\n  name?: string | null;\n  /** Full URL of the current skill icon. */\n  iconUrl?: string | null;\n  /** File upload field for updating the skill icon (Used in POST/PUT). */\n  icon?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function updateResumeCollections(body: { AboutImage?: string; ResumeImage?: string; ResumePdf?: string; TechnicalSkills?: SkillCategoryInputDTO[]; SoftSkills?: SoftSkillInputDTO[]; Education?: EducationInputDTO[]; Certifications?: CertificateInputDTO[]; }, token: string): Promise<0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]> {\n  const res = await fetch(`${BASE_URL}/Profile/UpdateDetails`, {\n    method: 'PUT',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]];\n}\n\n// Usage\nconst result = await updateResumeCollections({}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Profile/ToggleSendMessage/{isSend}": {
@@ -3730,7 +3863,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// PUT /Profile/ToggleSendMessage/{isSend}\ninterface 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  /** The actual data returned when the request is successful. */\n  value?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function updateNotificationSettings(isSend: boolean, token: string): Promise<0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]> {\n  const res = await fetch(`${BASE_URL}/Profile/ToggleSendMessage/${isSend}`, {\n    method: 'PUT',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]];\n}\n\n// Usage\nconst result = await updateNotificationSettings('isSend', '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Projects/GetList": {
@@ -3934,7 +4074,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Projects/GetList\ninterface 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  /** The actual data returned when the request is successful. */\n  value?: ProjectCardDTO[] | null;\n}\n\ninterface ProjectCardDTO {\n  id?: number | null;\n  /** Localized title of the project. */\n  title?: string | null;\n  /** A brief catchy description (Localized). */\n  shortDescription?: string | null;\n  /** Unique URL-friendly identifier. */\n  slug?: string | null;\n  /** Project category (e.g., Web, Mobile). */\n  category?: string | null;\n  /** Full URL for the project's primary showcase image. */\n  mainImage?: string | null;\n  /** Full URL for the background/cover image. */\n  backgroundImage?: string | null;\n  /** Link to the live version of the project. */\n  liveDemoUrl?: string | null;\n  /** Visibility status on the public portfolio. */\n  isVisible?: boolean | null;\n  /** List of technology names used (e.g., [\"C#\", \"React\"]). */\n  techNames?: string[] | null;\n  /** If true, project is highlighted in the 'Featured' section. */\n  isFeatured?: boolean;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getProjectGrid(token: string): Promise<0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]> {\n  const res = await fetch(`${BASE_URL}/Projects/GetList`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]];\n}\n\n// Usage\nconst result = await getProjectGrid('<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Projects/GetTopFive": {
@@ -4162,7 +4309,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Projects/GetTopFive\ninterface 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  /** The actual data returned when the request is successful. */\n  value?: ProjectCardDTO[] | null;\n}\n\ninterface ProjectCardDTO {\n  id?: number | null;\n  /** Localized title of the project. */\n  title?: string | null;\n  /** A brief catchy description (Localized). */\n  shortDescription?: string | null;\n  /** Unique URL-friendly identifier. */\n  slug?: string | null;\n  /** Project category (e.g., Web, Mobile). */\n  category?: string | null;\n  /** Full URL for the project's primary showcase image. */\n  mainImage?: string | null;\n  /** Full URL for the background/cover image. */\n  backgroundImage?: string | null;\n  /** Link to the live version of the project. */\n  liveDemoUrl?: string | null;\n  /** Visibility status on the public portfolio. */\n  isVisible?: boolean | null;\n  /** List of technology names used (e.g., [\"C#\", \"React\"]). */\n  techNames?: string[] | null;\n  /** If true, project is highlighted in the 'Featured' section. */\n  isFeatured?: boolean;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getFeaturedProjects(token: string): Promise<0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]> {\n  const res = await fetch(`${BASE_URL}/Projects/GetTopFive`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]];\n}\n\n// Usage\nconst result = await getFeaturedProjects('<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Projects/GetGeneral/{slug}": {
@@ -4445,7 +4599,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Projects/GetGeneral/{slug}\ninterface 0, Culture=neutral, PublicKeyToken=null]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  value?: ProjectGeneralDTO;\n}\n\ninterface ProjectGeneralDTO {\n  /** Full project title (Localized). */\n  title?: string | null;\n  /** High-level summary of what the project does (Localized). */\n  overview?: string | null;\n  /** Full URL for the main mockup or display image. */\n  mainImage?: string | null;\n  /** Full URL for the wide background/cover image. */\n  backgroundImage?: string | null;\n  /** Direct link to the hosted live version. */\n  liveDemoUrl?: string | null;\n  /** Full URL for the project's walkthrough or promo video. */\n  videoUrl?: string | null;\n  /** List of unique selling points and key capabilities. */\n  keyFeatures?: FeatureItemDTO[] | null;\n  requirements?: ProjectRequirementsDTO;\n  /** Chronological steps of the design and development journey (e.g., Wireframes, Final UI). */\n  designProcess?: DesignStepDTO[] | null;\n  /** List of technologies, frameworks, and tools used with their icons. */\n  coreTechnologies?: TechItemDTO[] | null;\n}\n\ninterface FeatureItemDTO {\n  /** Title of the feature (Localized). */\n  title?: string | null;\n  /** Detailed explanation of how the feature works (Localized). */\n  description?: string | null;\n}\n\ninterface ProjectRequirementsDTO {\n  /** The main objective behind the project (Localized). */\n  goalDescription?: string | null;\n  /** Specific needs from the user's perspective (Localized). */\n  userReqDescription?: string | null;\n  /** Core technical functions the system must perform (Localized). */\n  functionalReqDescription?: string | null;\n  /** Quality attributes like performance and security (Localized). */\n  nonFunctionalReqDescription?: string | null;\n}\n\ninterface DesignStepDTO {\n  /** Title of the development/design phase (Localized). */\n  title?: string | null;\n  /** Narrative of what was achieved in this step (Localized). */\n  description?: string | null;\n  /** Image URL showing the start of the process (e.g., Sketch). */\n  beforeImageUrl?: string | null;\n  /** Image URL showing the result of the process (e.g., High-fidelity UI). */\n  afterImageUrl?: string | null;\n}\n\ninterface TechItemDTO {\n  /** The official name of the technology. */\n  name?: string | null;\n  /** The full URL of the existing logo. (Returned in GET requests, ignore when uploading a new file). */\n  logoUrl?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getProjectDetailsBySlug(slug: string, token: string): Promise<0, Culture=neutral, PublicKeyToken=null]]> {\n  const res = await fetch(`${BASE_URL}/Projects/GetGeneral/${slug}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=null]];\n}\n\n// Usage\nconst result = await getProjectDetailsBySlug('slug', '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Projects/GetBusiness/{slug}": {
@@ -4659,7 +4820,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Projects/GetBusiness/{slug}\ninterface 0, Culture=neutral, PublicKeyToken=null]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  value?: ProjectBusinessDTO;\n}\n\ninterface ProjectBusinessDTO {\n  /** List of business transformations (Before vs After) achieved by the project. */\n  transformations?: TransformationItemDTO[] | null;\n  /** Key performance indicators and Return on Investment statistics. */\n  roiStats?: RoiStatDTO[] | null;\n  /** Full URL for the client's logo or a testimonial-related image. */\n  clientImageURL?: string | null;\n}\n\ninterface TransformationItemDTO {\n  /** The specific area or feature improved (Localized). */\n  aspect?: string | null;\n  /** The state of the aspect before implementing the project (Localized). */\n  before?: string | null;\n  /** The state of the aspect after implementing the project (Localized). */\n  after?: string | null;\n}\n\ninterface RoiStatDTO {\n  /** The numeric or percentage value of the stat. */\n  value?: string | null;\n  /** The localized label for the stat value. */\n  label?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getProjectBusinessROI(slug: string, token: string): Promise<0, Culture=neutral, PublicKeyToken=null]]> {\n  const res = await fetch(`${BASE_URL}/Projects/GetBusiness/${slug}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=null]];\n}\n\n// Usage\nconst result = await getProjectBusinessROI('slug', '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Projects/GetTechnical/{slug}": {
@@ -4906,7 +5074,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Projects/GetTechnical/{slug}\ninterface 0, Culture=neutral, PublicKeyToken=null]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  value?: ProjectTechnicalDTO;\n}\n\ninterface ProjectTechnicalDTO {\n  /** Full URL to the source code repository (e.g., GitHub, GitLab). */\n  repoUrl?: string | null;\n  /** Link to the technical documentation or project Wiki. */\n  documentationUrl?: string | null;\n  /** The name of the architectural pattern used in the project. */\n  architecturePattern?: string | null;\n  /** A localized detailed explanation of why this architecture was chosen. */\n  architectureDescription?: string | null;\n  /** Full URL of the Entity Relationship Diagram (ERD) image. */\n  erdDiagramUrl?: string | null;\n  /** Full URL of the system mapping or request flow diagram. */\n  mappingUrl?: string | null;\n  /** List of system layers and the specific technologies used in each layer. */\n  architectureLayers?: ArchitectureLayerDTO[] | null;\n  /** Key technical skills and knowledge areas gained during development. */\n  skillsGained?: SkillItemDTO[] | null;\n  /** Detailed challenges faced during the project and their technical solutions. */\n  challenges?: ChallengeItemDTO[] | null;\n}\n\ninterface ArchitectureLayerDTO {\n  /** Name of the architectural layer. */\n  layerName?: string | null;\n  /** List of technologies/libraries used within this specific layer. */\n  technologies?: string[] | null;\n}\n\ninterface SkillItemDTO {\n  /** The name of the skill or concept (Localized). */\n  title?: string | null;\n  /** Brief description of how the skill was applied (Localized). */\n  description?: string | null;\n}\n\ninterface ChallengeItemDTO {\n  /** The title of the technical problem encountered (Localized). */\n  problemTitle?: string | null;\n  /** Detailed description of the issue and its impact (Localized). */\n  problemDescription?: string | null;\n  /** The technical solution implemented to resolve the problem (Localized). */\n  solution?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getProjectEngineeringDetails(slug: string, token: string): Promise<0, Culture=neutral, PublicKeyToken=null]]> {\n  const res = await fetch(`${BASE_URL}/Projects/GetTechnical/${slug}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=null]];\n}\n\n// Usage\nconst result = await getProjectEngineeringDetails('slug', '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Projects/GetManageList": {
@@ -5256,7 +5431,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Projects/GetManageList\ninterface 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  /** The actual data returned when the request is successful. */\n  value?: SaveProjectDTO[] | null;\n}\n\ninterface SaveProjectDTO {\n  id?: number | null;\n  title?: LocalizedText;\n  shortDescription?: LocalizedText;\n  /** Unique URL slug (Auto-generated from Title). */\n  slug?: string | null;\n  category?: string | null;\n  /** [Write-Only] Upload new background/cover image. */\n  backgroundImage?: string | null;\n  /** [Read-Only] Current background image full URL. */\n  backgroundImageUrl?: string | null;\n  /** [Write-Only] Upload new main display image. */\n  mainImage?: string | null;\n  /** [Read-Only] Current main image full URL. */\n  mainImageUrl?: string | null;\n  liveDemoUrl?: string | null;\n  repoUrl?: string | null;\n  /** Highlight project in the featured slider. */\n  isFeatured?: boolean | null;\n  /** Display priority (Lower is higher). */\n  sortOrder?: number | null;\n  /** Public visibility toggle. */\n  isVisible?: boolean | null;\n  /** [Read-Only] Current project video full URL. */\n  videoUrl?: string | null;\n  /** [Write-Only] Upload new video file. */\n  video?: string | null;\n  /** Total unique views counter. */\n  viewCount?: number | null;\n  projectDetails?: ProjectDetailsAdminDTO;\n}\n\ninterface LocalizedText {\n  /** Text content in English. */\n  en?: string | null;\n  /** Text content in Arabic. */\n  ar?: string | null;\n}\n\ninterface ProjectDetailsAdminDTO {\n  overview?: LocalizedText;\n  requirements?: ProjectRequirementsAdminDTO;\n  /** List of design and development phases. */\n  designProcess?: DesignStepAdminDTO[] | null;\n  /** Technologies used with their logos. */\n  coreTechnologies?: TechItemDTO[] | null;\n  /** Key selling points and features. */\n  keyFeatures?: FeatureItemAdminDTO[] | null;\n  business?: BusinessInsightsAdminDTO;\n  technical?: TechnicalInsightsAdminDTO;\n}\n\ninterface ProjectRequirementsAdminDTO {\n  goalDescription?: LocalizedText;\n  userReqDescription?: LocalizedText;\n  functionalReqDescription?: LocalizedText;\n  nonFunctionalReqDescription?: LocalizedText;\n}\n\ninterface DesignStepAdminDTO {\n  title?: LocalizedText;\n  description?: LocalizedText;\n  /** [Read-Only] URL of the initial state image. */\n  beforeImageUrl?: string | null;\n  /** [Write-Only] Upload new 'Before' state file. */\n  beforeImage?: string | null;\n  /** [Read-Only] URL of the final state image. */\n  afterImageUrl?: string | null;\n  /** [Write-Only] Upload new 'After' state file. */\n  afterImage?: string | null;\n}\n\ninterface TechItemDTO {\n  /** The official name of the technology. */\n  name?: string | null;\n  /** The full URL of the existing logo. (Returned in GET requests, ignore when uploading a new file). */\n  logoUrl?: string | null;\n}\n\ninterface FeatureItemAdminDTO {\n  title?: LocalizedText;\n  description?: LocalizedText;\n}\n\ninterface BusinessInsightsAdminDTO {\n  /** List of ROI metrics. */\n  roiStats?: RoiStatAdminDTO[] | null;\n  /** List of business changes. */\n  transformations?: TransformationItemAdminDTO[] | null;\n  /** [Read-Only] Current URL of client-related image. */\n  clientImageURL?: string | null;\n  /** [Write-Only] Upload new client image/logo file. */\n  image?: string | null;\n}\n\ninterface TechnicalInsightsAdminDTO {\n  /** Name of the architecture. */\n  architecturePattern?: string | null;\n  architectureDescription?: LocalizedText;\n  /** System layer technologies. */\n  architectureLayers?: ArchitectureLayerDTO[] | null;\n  /** [Read-Only] Current Database Diagram URL. */\n  erdDiagramUrl?: string | null;\n  /** [Write-Only] Upload new ERD Diagram file. */\n  erdDiagram?: string | null;\n  /** [Read-Only] Current System Mapping URL. */\n  mappingUrl?: string | null;\n  /** [Write-Only] Upload new System Mapping file. */\n  mapping?: string | null;\n  /** Skills gained from this project. */\n  skillsGained?: SkillItemAdminDTO[] | null;\n  /** Technical problems and solutions. */\n  challenges?: ChallengeItemAdminDTO[] | null;\n  /** Direct link to technical docs. */\n  documentationUrl?: string | null;\n}\n\ninterface RoiStatAdminDTO {\n  /** Numeric/Percentage value. */\n  value?: string | null;\n  label?: LocalizedText;\n}\n\ninterface TransformationItemAdminDTO {\n  aspect?: LocalizedText;\n  before?: LocalizedText;\n  after?: LocalizedText;\n}\n\ninterface ArchitectureLayerDTO {\n  /** Name of the architectural layer. */\n  layerName?: string | null;\n  /** List of technologies/libraries used within this specific layer. */\n  technologies?: string[] | null;\n}\n\ninterface SkillItemAdminDTO {\n  title?: LocalizedText;\n  description?: LocalizedText;\n}\n\ninterface ChallengeItemAdminDTO {\n  problemTitle?: LocalizedText;\n  problemDescription?: LocalizedText;\n  solution?: LocalizedText;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getAdminProjectList(token: string): Promise<0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]> {\n  const res = await fetch(`${BASE_URL}/Projects/GetManageList`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]];\n}\n\n// Usage\nconst result = await getAdminProjectList('<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Projects/GetForEdit/{id}": {
@@ -5587,7 +5769,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// GET /Projects/GetForEdit/{id}\ninterface 0, Culture=neutral, PublicKeyToken=null]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  value?: SaveProjectDTO;\n}\n\ninterface SaveProjectDTO {\n  id?: number | null;\n  title?: LocalizedText;\n  shortDescription?: LocalizedText;\n  /** Unique URL slug (Auto-generated from Title). */\n  slug?: string | null;\n  category?: string | null;\n  /** [Write-Only] Upload new background/cover image. */\n  backgroundImage?: string | null;\n  /** [Read-Only] Current background image full URL. */\n  backgroundImageUrl?: string | null;\n  /** [Write-Only] Upload new main display image. */\n  mainImage?: string | null;\n  /** [Read-Only] Current main image full URL. */\n  mainImageUrl?: string | null;\n  liveDemoUrl?: string | null;\n  repoUrl?: string | null;\n  /** Highlight project in the featured slider. */\n  isFeatured?: boolean | null;\n  /** Display priority (Lower is higher). */\n  sortOrder?: number | null;\n  /** Public visibility toggle. */\n  isVisible?: boolean | null;\n  /** [Read-Only] Current project video full URL. */\n  videoUrl?: string | null;\n  /** [Write-Only] Upload new video file. */\n  video?: string | null;\n  /** Total unique views counter. */\n  viewCount?: number | null;\n  projectDetails?: ProjectDetailsAdminDTO;\n}\n\ninterface LocalizedText {\n  /** Text content in English. */\n  en?: string | null;\n  /** Text content in Arabic. */\n  ar?: string | null;\n}\n\ninterface ProjectDetailsAdminDTO {\n  overview?: LocalizedText;\n  requirements?: ProjectRequirementsAdminDTO;\n  /** List of design and development phases. */\n  designProcess?: DesignStepAdminDTO[] | null;\n  /** Technologies used with their logos. */\n  coreTechnologies?: TechItemDTO[] | null;\n  /** Key selling points and features. */\n  keyFeatures?: FeatureItemAdminDTO[] | null;\n  business?: BusinessInsightsAdminDTO;\n  technical?: TechnicalInsightsAdminDTO;\n}\n\ninterface ProjectRequirementsAdminDTO {\n  goalDescription?: LocalizedText;\n  userReqDescription?: LocalizedText;\n  functionalReqDescription?: LocalizedText;\n  nonFunctionalReqDescription?: LocalizedText;\n}\n\ninterface DesignStepAdminDTO {\n  title?: LocalizedText;\n  description?: LocalizedText;\n  /** [Read-Only] URL of the initial state image. */\n  beforeImageUrl?: string | null;\n  /** [Write-Only] Upload new 'Before' state file. */\n  beforeImage?: string | null;\n  /** [Read-Only] URL of the final state image. */\n  afterImageUrl?: string | null;\n  /** [Write-Only] Upload new 'After' state file. */\n  afterImage?: string | null;\n}\n\ninterface TechItemDTO {\n  /** The official name of the technology. */\n  name?: string | null;\n  /** The full URL of the existing logo. (Returned in GET requests, ignore when uploading a new file). */\n  logoUrl?: string | null;\n}\n\ninterface FeatureItemAdminDTO {\n  title?: LocalizedText;\n  description?: LocalizedText;\n}\n\ninterface BusinessInsightsAdminDTO {\n  /** List of ROI metrics. */\n  roiStats?: RoiStatAdminDTO[] | null;\n  /** List of business changes. */\n  transformations?: TransformationItemAdminDTO[] | null;\n  /** [Read-Only] Current URL of client-related image. */\n  clientImageURL?: string | null;\n  /** [Write-Only] Upload new client image/logo file. */\n  image?: string | null;\n}\n\ninterface TechnicalInsightsAdminDTO {\n  /** Name of the architecture. */\n  architecturePattern?: string | null;\n  architectureDescription?: LocalizedText;\n  /** System layer technologies. */\n  architectureLayers?: ArchitectureLayerDTO[] | null;\n  /** [Read-Only] Current Database Diagram URL. */\n  erdDiagramUrl?: string | null;\n  /** [Write-Only] Upload new ERD Diagram file. */\n  erdDiagram?: string | null;\n  /** [Read-Only] Current System Mapping URL. */\n  mappingUrl?: string | null;\n  /** [Write-Only] Upload new System Mapping file. */\n  mapping?: string | null;\n  /** Skills gained from this project. */\n  skillsGained?: SkillItemAdminDTO[] | null;\n  /** Technical problems and solutions. */\n  challenges?: ChallengeItemAdminDTO[] | null;\n  /** Direct link to technical docs. */\n  documentationUrl?: string | null;\n}\n\ninterface RoiStatAdminDTO {\n  /** Numeric/Percentage value. */\n  value?: string | null;\n  label?: LocalizedText;\n}\n\ninterface TransformationItemAdminDTO {\n  aspect?: LocalizedText;\n  before?: LocalizedText;\n  after?: LocalizedText;\n}\n\ninterface ArchitectureLayerDTO {\n  /** Name of the architectural layer. */\n  layerName?: string | null;\n  /** List of technologies/libraries used within this specific layer. */\n  technologies?: string[] | null;\n}\n\ninterface SkillItemAdminDTO {\n  title?: LocalizedText;\n  description?: LocalizedText;\n}\n\ninterface ChallengeItemAdminDTO {\n  problemTitle?: LocalizedText;\n  problemDescription?: LocalizedText;\n  solution?: LocalizedText;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function getProjectDetailsForForm(id: number, token: string): Promise<0, Culture=neutral, PublicKeyToken=null]]> {\n  const res = await fetch(`${BASE_URL}/Projects/GetForEdit/${id}`, {\n    method: 'GET',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=null]];\n}\n\n// Usage\nconst result = await getProjectDetailsForForm(1, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Projects/Create": {
@@ -6127,7 +6316,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /Projects/Create\ninterface DesignStepAdminDTO {\n  title?: LocalizedText;\n  description?: LocalizedText;\n  /** [Read-Only] URL of the initial state image. */\n  beforeImageUrl?: string | null;\n  /** [Write-Only] Upload new 'Before' state file. */\n  beforeImage?: string | null;\n  /** [Read-Only] URL of the final state image. */\n  afterImageUrl?: string | null;\n  /** [Write-Only] Upload new 'After' state file. */\n  afterImage?: string | null;\n}\n\ninterface TechItemDTO {\n  /** The official name of the technology. */\n  name?: string | null;\n  /** The full URL of the existing logo. (Returned in GET requests, ignore when uploading a new file). */\n  logoUrl?: string | null;\n}\n\ninterface FeatureItemAdminDTO {\n  title?: LocalizedText;\n  description?: LocalizedText;\n}\n\ninterface RoiStatAdminDTO {\n  /** Numeric/Percentage value. */\n  value?: string | null;\n  label?: LocalizedText;\n}\n\ninterface TransformationItemAdminDTO {\n  aspect?: LocalizedText;\n  before?: LocalizedText;\n  after?: LocalizedText;\n}\n\ninterface ArchitectureLayerDTO {\n  /** Name of the architectural layer. */\n  layerName?: string | null;\n  /** List of technologies/libraries used within this specific layer. */\n  technologies?: string[] | null;\n}\n\ninterface SkillItemAdminDTO {\n  title?: LocalizedText;\n  description?: LocalizedText;\n}\n\ninterface ChallengeItemAdminDTO {\n  problemTitle?: LocalizedText;\n  problemDescription?: LocalizedText;\n  solution?: LocalizedText;\n}\n\ninterface 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  /** The actual data returned when the request is successful. */\n  value?: number;\n}\n\ninterface LocalizedText {\n  /** Text content in English. */\n  en?: string | null;\n  /** Text content in Arabic. */\n  ar?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function createFullProject(body: { Id?: number; \"Title.En\"?: string; \"Title.Ar\"?: string; \"ShortDescription.En\"?: string; \"ShortDescription.Ar\"?: string; Slug?: string; Category?: string; BackgroundImage?: string; BackgroundImageUrl?: string; MainImage?: string; MainImageUrl?: string; LiveDemoUrl?: string; RepoUrl?: string; IsFeatured?: boolean; SortOrder?: number; IsVisible?: boolean; VideoUrl?: string; Video?: string; ViewCount?: number; \"ProjectDetails.Overview.En\"?: string; \"ProjectDetails.Overview.Ar\"?: string; \"ProjectDetails.Requirements.GoalDescription.En\"?: string; \"ProjectDetails.Requirements.GoalDescription.Ar\"?: string; \"ProjectDetails.Requirements.UserReqDescription.En\"?: string; \"ProjectDetails.Requirements.UserReqDescription.Ar\"?: string; \"ProjectDetails.Requirements.FunctionalReqDescription.En\"?: string; \"ProjectDetails.Requirements.FunctionalReqDescription.Ar\"?: string; \"ProjectDetails.Requirements.NonFunctionalReqDescription.En\"?: string; \"ProjectDetails.Requirements.NonFunctionalReqDescription.Ar\"?: string; \"ProjectDetails.DesignProcess\"?: DesignStepAdminDTO[]; \"ProjectDetails.CoreTechnologies\"?: TechItemDTO[]; \"ProjectDetails.KeyFeatures\"?: FeatureItemAdminDTO[]; \"ProjectDetails.Business.RoiStats\"?: RoiStatAdminDTO[]; \"ProjectDetails.Business.Transformations\"?: TransformationItemAdminDTO[]; \"ProjectDetails.Business.ClientImageURL\"?: string; \"ProjectDetails.Business.Image\"?: string; \"ProjectDetails.Technical.ArchitecturePattern\"?: string; \"ProjectDetails.Technical.ArchitectureDescription.En\"?: string; \"ProjectDetails.Technical.ArchitectureDescription.Ar\"?: string; \"ProjectDetails.Technical.ArchitectureLayers\"?: ArchitectureLayerDTO[]; \"ProjectDetails.Technical.ErdDiagramUrl\"?: string; \"ProjectDetails.Technical.ErdDiagram\"?: string; \"ProjectDetails.Technical.MappingUrl\"?: string; \"ProjectDetails.Technical.Mapping\"?: string; \"ProjectDetails.Technical.SkillsGained\"?: SkillItemAdminDTO[]; \"ProjectDetails.Technical.Challenges\"?: ChallengeItemAdminDTO[]; \"ProjectDetails.Technical.DocumentationUrl\"?: string; }, token: string): Promise<0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]> {\n  const res = await fetch(`${BASE_URL}/Projects/Create`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]];\n}\n\n// Usage\nconst result = await createFullProject({}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Projects/Update": {
@@ -6667,7 +6863,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// PUT /Projects/Update\ninterface DesignStepAdminDTO {\n  title?: LocalizedText;\n  description?: LocalizedText;\n  /** [Read-Only] URL of the initial state image. */\n  beforeImageUrl?: string | null;\n  /** [Write-Only] Upload new 'Before' state file. */\n  beforeImage?: string | null;\n  /** [Read-Only] URL of the final state image. */\n  afterImageUrl?: string | null;\n  /** [Write-Only] Upload new 'After' state file. */\n  afterImage?: string | null;\n}\n\ninterface TechItemDTO {\n  /** The official name of the technology. */\n  name?: string | null;\n  /** The full URL of the existing logo. (Returned in GET requests, ignore when uploading a new file). */\n  logoUrl?: string | null;\n}\n\ninterface FeatureItemAdminDTO {\n  title?: LocalizedText;\n  description?: LocalizedText;\n}\n\ninterface RoiStatAdminDTO {\n  /** Numeric/Percentage value. */\n  value?: string | null;\n  label?: LocalizedText;\n}\n\ninterface TransformationItemAdminDTO {\n  aspect?: LocalizedText;\n  before?: LocalizedText;\n  after?: LocalizedText;\n}\n\ninterface ArchitectureLayerDTO {\n  /** Name of the architectural layer. */\n  layerName?: string | null;\n  /** List of technologies/libraries used within this specific layer. */\n  technologies?: string[] | null;\n}\n\ninterface SkillItemAdminDTO {\n  title?: LocalizedText;\n  description?: LocalizedText;\n}\n\ninterface ChallengeItemAdminDTO {\n  problemTitle?: LocalizedText;\n  problemDescription?: LocalizedText;\n  solution?: LocalizedText;\n}\n\ninterface 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  /** The actual data returned when the request is successful. */\n  value?: string | null;\n}\n\ninterface LocalizedText {\n  /** Text content in English. */\n  en?: string | null;\n  /** Text content in Arabic. */\n  ar?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function updateExistingProject(body: { Id?: number; \"Title.En\"?: string; \"Title.Ar\"?: string; \"ShortDescription.En\"?: string; \"ShortDescription.Ar\"?: string; Slug?: string; Category?: string; BackgroundImage?: string; BackgroundImageUrl?: string; MainImage?: string; MainImageUrl?: string; LiveDemoUrl?: string; RepoUrl?: string; IsFeatured?: boolean; SortOrder?: number; IsVisible?: boolean; VideoUrl?: string; Video?: string; ViewCount?: number; \"ProjectDetails.Overview.En\"?: string; \"ProjectDetails.Overview.Ar\"?: string; \"ProjectDetails.Requirements.GoalDescription.En\"?: string; \"ProjectDetails.Requirements.GoalDescription.Ar\"?: string; \"ProjectDetails.Requirements.UserReqDescription.En\"?: string; \"ProjectDetails.Requirements.UserReqDescription.Ar\"?: string; \"ProjectDetails.Requirements.FunctionalReqDescription.En\"?: string; \"ProjectDetails.Requirements.FunctionalReqDescription.Ar\"?: string; \"ProjectDetails.Requirements.NonFunctionalReqDescription.En\"?: string; \"ProjectDetails.Requirements.NonFunctionalReqDescription.Ar\"?: string; \"ProjectDetails.DesignProcess\"?: DesignStepAdminDTO[]; \"ProjectDetails.CoreTechnologies\"?: TechItemDTO[]; \"ProjectDetails.KeyFeatures\"?: FeatureItemAdminDTO[]; \"ProjectDetails.Business.RoiStats\"?: RoiStatAdminDTO[]; \"ProjectDetails.Business.Transformations\"?: TransformationItemAdminDTO[]; \"ProjectDetails.Business.ClientImageURL\"?: string; \"ProjectDetails.Business.Image\"?: string; \"ProjectDetails.Technical.ArchitecturePattern\"?: string; \"ProjectDetails.Technical.ArchitectureDescription.En\"?: string; \"ProjectDetails.Technical.ArchitectureDescription.Ar\"?: string; \"ProjectDetails.Technical.ArchitectureLayers\"?: ArchitectureLayerDTO[]; \"ProjectDetails.Technical.ErdDiagramUrl\"?: string; \"ProjectDetails.Technical.ErdDiagram\"?: string; \"ProjectDetails.Technical.MappingUrl\"?: string; \"ProjectDetails.Technical.Mapping\"?: string; \"ProjectDetails.Technical.SkillsGained\"?: SkillItemAdminDTO[]; \"ProjectDetails.Technical.Challenges\"?: ChallengeItemAdminDTO[]; \"ProjectDetails.Technical.DocumentationUrl\"?: string; }, token: string): Promise<0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]> {\n  const res = await fetch(`${BASE_URL}/Projects/Update`, {\n    method: 'PUT',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]];\n}\n\n// Usage\nconst result = await updateExistingProject({}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Projects/Delete/{id}": {
@@ -6818,7 +7021,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// DELETE /Projects/Delete/{id}\ninterface 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  /** The actual data returned when the request is successful. */\n  value?: string | null;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function deleteFullProject(id: number, token: string): Promise<0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]> {\n  const res = await fetch(`${BASE_URL}/Projects/Delete/${id}`, {\n    method: 'DELETE',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]];\n}\n\n// Usage\nconst result = await deleteFullProject(1, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Projects/IncreaseViews/{id}": {
@@ -6958,7 +7168,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /Projects/IncreaseViews/{id}\ninterface 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] {\n  /** Boolean flag indicating if the operation was successful. */\n  isSuccess?: boolean;\n  /** Detailed error message (Arabic or English) if IsSuccess is false. */\n  errorMessage?: string | null;\n  /** The actual data returned when the request is successful. */\n  value?: boolean;\n}\n\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function incrementViewCount(id: number, token: string): Promise<0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]> {\n  const res = await fetch(`${BASE_URL}/Projects/IncreaseViews/${id}`, {\n    method: 'POST',\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as 0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]];\n}\n\n// Usage\nconst result = await incrementViewCount(1, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     },
     "/Projects/UploadImage": {
@@ -6994,19 +7211,19 @@
             "description": "OK",
             "content": {
               "text/plain": {
-                "schema": { },
+                "schema": {},
                 "example": {
                   "url": "https://api.evercoded.com/uploads/Projects/project-image-77.jpg"
                 }
               },
               "application/json": {
-                "schema": { },
+                "schema": {},
                 "example": {
                   "url": "https://api.evercoded.com/uploads/Projects/project-image-77.jpg"
                 }
               },
               "text/json": {
-                "schema": { },
+                "schema": {},
                 "example": {
                   "url": "https://api.evercoded.com/uploads/Projects/project-image-77.jpg"
                 }
@@ -7106,7 +7323,14 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript (fetch)",
+            "source": "// POST /Projects/UploadImage\nconst BASE_URL = 'https://YOUR-API-HOST';\n\nasync function uploadProjectAsset(body: { file?: string; }, token: string): Promise<unknown> {\n  const res = await fetch(`${BASE_URL}/Projects/UploadImage`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n    body: JSON.stringify(body),\n  });\n  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);\n  return (await res.json()) as unknown;\n}\n\n// Usage\nconst result = await uploadProjectAsset({}, '<your-jwt>');\nconsole.log(result);"
+          }
+        ]
       }
     }
   },
@@ -9215,7 +9439,7 @@
   },
   "security": [
     {
-      "Bearer": [ ]
+      "Bearer": []
     }
   ],
   "tags": [
