@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Adds a TypeScript x-codeSamples entry to every operation in an OpenAPI JSON file.
 // Usage: node scripts/generate-ts-samples.mjs [path/to/openapi.json]
-// Default file: scalar-preview/openapi.json. The file is rewritten in place.
+// Default file: specs/ERDPro.json. The file is rewritten in place.
 // No dependencies, Node 18+. Safe to re-run: it replaces its own entry and keeps others.
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const file = process.argv[2] ?? 'scalar-preview/openapi.json';
+const file = process.argv[2] ?? 'specs/ERDPro.json';
 const spec = JSON.parse(readFileSync(file, 'utf8'));
 const schemas = spec.components?.schemas ?? {};
 const baseUrl = (spec.servers?.[0]?.url ?? 'https://example.com').replace(/\/$/, '');
