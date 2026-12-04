@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Reference</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; padding: 0; }
+        .branding-header {
+            background-color: #ffffff;
+            box-sizing: border-box;
+            height: 49px;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .branding-header h1 {
+            color: #0f172a;
+            font-family: 'Inter', sans-serif;
+            font-size: 1.1rem;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+        }
+        .status-badge {
+            background: #f0f9ff;
+            color: #0284c7;
+            padding: 5px 14px;
+            border-radius: 6px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid #e0f2fe;
+        }
+        .landing { max-width: 640px; margin: 48px auto; padding: 0 24px; font-family: 'Inter', sans-serif; }
+        .landing h2 { color: #0f172a; font-size: 1.3rem; margin: 0 0 6px; }
+        .landing p.sub { color: #64748b; font-size: 0.9rem; margin: 0 0 20px; }
+        .card {
+            display: flex; justify-content: space-between; align-items: center; gap: 16px;
+            padding: 14px 18px; margin-bottom: 10px; background: #f8fafc;
+            border: 1px solid #e2e8f0; border-radius: 8px; text-decoration: none; color: #0f172a;
+        }
+        .card:hover { border-color: #0ea5e9; background: #f0f9ff; }
+        .card .name { font-weight: 600; }
+        .card .name span { color: #0ea5e9; font-weight: 400; }
+        .card .desc { color: #64748b; font-size: 0.8rem; font-weight: 400; margin-top: 3px; }
+        .card .go { color: #94a3b8; font-size: 0.8rem; white-space: nowrap; }
+    </style>
+</head>
+<body>
+
+    <header class="branding-header">
+        <h1 id="dynamic-header">
+            <span id="part1"></span>
+            <span id="part2" style="color: #0ea5e9; font-weight: 400;"></span>
+        </h1>
+        <div class="status-badge">v1.0.0 - STABLE</div>
+    </header>
+
+    <script>
+        // ==== YOUR APIS: when you add a new json file to specs/, add one line here ====
+        const SPECS = [
+            { file: 'specs/E-Commerce.json',               n1: 'E-Commerce', n2: 'API',        desc: 'HeavyTrack: industrial machinery e-commerce' },
+            { file: 'specs/ERDPro.json',                   n1: 'ERDPro',     n2: 'API',        desc: 'ERD Pro: AI-powered schema engine' },
+            { file: 'specs/HR.json',                       n1: 'HR',         n2: 'API',        desc: 'HR System: employees, attendance, leave and payroll' },
+            { file: 'specs/PortfolioDashboard.json',       n1: 'Portfolio',  n2: 'DASHBOARD',  desc: 'Portfolio dashboard backend' },
+            { file: 'specs/ShippingManagementSystem.json', n1: 'Shipping',   n2: 'MANAGEMENT', desc: 'ShipFlow: logistics and supply chain' },
+        ];
+
+        // Same query parameters as before: ?spec=specs/X.json&n1=...&n2=...
+        // With no spec parameter a landing page lists all projects.
+        const urlParams = new URLSearchParams(window.location.search);
+        const specFile = urlParams.get('spec');
+
+        function linkFor(s) {
+            return '?spec=' + s.file + '&n1=' + encodeURIComponent(s.n1) + '&n2=' + encodeURIComponent(s.n2);
+        }
+
+        if (!specFile) {
+            document.getElementById('part1').innerText = 'API';
+            document.getElementById('part2').innerText = 'DOCUMENTATION';
+            document.title = 'API Documentation';
+
+            const wrap = document.createElement('div');
+            wrap.className = 'landing';
+            wrap.innerHTML = '<h2>Choose a documentation</h2><p class="sub">Select an API to view its full reference.</p>';
+            SPECS.forEach(function (s) {
+                const a = document.createElement('a');
+                a.className = 'card';
+                a.href = linkFor(s);
+                a.innerHTML = '<div><div class="name"></div><div class="desc"></div></div><div class="go"></div>';
+                a.querySelector('.name').innerHTML = s.n1 + ' <span>' + s.n2 + '</span>';
+                a.querySelector('.desc').textContent = s.desc;
+                a.querySelector('.go').textContent = s.file;
+                wrap.appendChild(a);
+            });
+            document.body.appendChild(wrap);
+        } else {
+            const known = SPECS.find(function (s) { return s.file === specFile; });
+            const name1 = urlParams.get('n1') || (known ? known.n1 : 'API');
+            const name2 = urlParams.get('n2') || (known ? known.n2 : 'REFERENCE');
+            document.getElementById('part1').innerText = name1;
+            document.getElementById('part2').innerText = name2;
+            document.title = name1 + ' ' + name2;
+
+            document.documentElement.style.setProperty('--scalar-custom-header-height', '49px');
+            const ref = document.createElement('script');
+            ref.id = 'api-reference';
+            ref.setAttribute('data-url', specFile);
+            ref.setAttribute('data-configuration', JSON.stringify({ theme: 'default' }));
+            document.body.appendChild(ref);
+
+            const lib = document.createElement('script');
+            lib.src = 'https://cdn.jsdelivr.net/npm/@scalar/api-reference';
+            document.body.appendChild(lib);
+        }
+    </script>
+</body>
+</html>
